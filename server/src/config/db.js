@@ -1,4 +1,7 @@
+import dns from 'node:dns';
 import mongoose from 'mongoose';
+
+dns.setServers(['8.8.8.8', '1.1.1.1']); // use Google/Cloudflare DNS to find the database
 
 export async function connectDB() {
   const uri = process.env.MONGODB_URI;
