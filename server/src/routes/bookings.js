@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import Booking from '../models/booking.js';
+import Booking from '../models/Booking.js';
 import TutorProfile from '../models/TutorProfile.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 
@@ -46,6 +46,45 @@ router.get('/mine', async (req, res) => {
   res.json({ bookings });
 });
 
+// GET /api/bookings/:id/pay-info  - what the learner needs to pay PTP
+router.get('/:id/pay-info', requireRole('learner'), async (req, res) => {
+  const booking = await Booking.findOne({ _id: req.params.id, learner: req.user._id }).populate('tutor', 'name');
+  if (!booking) return res.status(404).json({ message: 'Booking not found.' });
+
+  res.json({
+    amount: booking.amount,
+    payTo: process.env.PTP_MOMO_NAME || 'Peer to Peer Learn',
+    momoNumber: process.env.PTP_MOMO_NUMBER,
+    network: process.env.PTP_MOMO_NETWORK || 'MTN MoMo',
+    reference: 'PTP-' + String(booking._id).slice(-6).toUpperCase(),
+    tutorName: booking.tutor.name,
+    status: booking.status,
+  });
+});
+
+// PATCH /api/bookings/:id/pay  - learner enters the MoMo transaction ID after sending money
+router.patch('/:id/pay', requireRole('learner'), async (req, res) => {
+  const { transactionId, senderNumber } = req.body;
+  const txn = String(transactionId || '').replace(/\s+/g, '');
+  if (!/^\d{10,12}$/.test(txn)) {
+    return res.status(400).json({ message: 'Enter the 10–12 digit transaction ID from your MoMo SMS.' });
+  }
+
+  const booking = await Booking.findOne({ _id: req.params.id, learner: req.user._id });
+  if (!booking) return res.status(404).json({ message: 'Booking not found.' });
+  if (booking.status !== 'pending_payment') {
+    return res.status(400).json({ message: 'This booking is not waiting for payment.' });
+  }
+
+  const used = await Booking.findOne({ 'momo.transactionId': txn });
+  if (used) return res.status(409).json({ message: 'That transaction ID has already been used.' });
+
+  booking.momo = { transactionId: txn, senderNumber, submittedAt: new Date() };
+  booking.status = 'awaiting_confirmation';
+  await booking.save();
+  res.json({ booking });
+});
+
 // PATCH /api/bookings/:id/cancel  - learner or tutor cancels before the session
 router.patch('/:id/cancel', async (req, res) => {
   const booking = await Booking.findById(req.params.id);
@@ -75,72 +114,4 @@ router.patch('/:id/complete', requireRole('tutor'), async (req, res) => {
   res.json({ booking });
 });
 
-// GET /api/bookings/:id/pay-info  - what the learner needs to pay the tutor
-router.get('/:id/pay-info', requireRole('learner'), async (req, res) => {
-  const booking = await Booking.findOne({ _id: req.params.id, learner: req.user._id })
-    .populate('tutor', 'name phone')
-    .populate('tutorProfile', 'momoNetwork');
-  if (!booking) return res.status(404).json({ message: 'Booking not found.' });
-
-  res.json({
-    amount: booking.amount,
-    tutorName: booking.tutor.name,
-    momoNumber: booking.tutor.phone,
-    network: booking.tutorProfile.momoNetwork,
-    reference: 'PTP-' + String(booking._id).slice(-6).toUpperCase(),
-    status: booking.status,
-  });
-});
-
-// PATCH /api/bookings/:id/pay  - learner enters the MoMo transaction ID after sending money
-router.patch('/:id/pay', requireRole('learner'), async (req, res) => {
-  const { transactionId, senderNumber } = req.body;
-  const txn = String(transactionId || '').replace(/\s+/g, '');
-  if (!/^\d{10,12}$/.test(txn)) {
-    return res.status(400).json({ message: 'Enter the 10–12 digit transaction ID from your MoMo SMS.' });
-  }
-
-  const booking = await Booking.findOne({ _id: req.params.id, learner: req.user._id });
-  if (!booking) return res.status(404).json({ message: 'Booking not found.' });
-  if (booking.status !== 'pending_payment') {
-    return res.status(400).json({ message: 'This booking is not waiting for payment.' });
-  }
-
-  // the same transaction ID can't be used for two bookings
-  const used = await Booking.findOne({ 'momo.transactionId': txn });
-  if (used) return res.status(409).json({ message: 'That transaction ID has already been used.' });
-
-  booking.momo = { transactionId: txn, senderNumber, submittedAt: new Date() };
-  booking.status = 'awaiting_confirmation';
-  await booking.save();
-  res.json({ booking });
-});
-
-// PATCH /api/bookings/:id/confirm-payment  - tutor confirms the money arrived
-router.patch('/:id/confirm-payment', requireRole('tutor'), async (req, res) => {
-  const booking = await Booking.findOne({ _id: req.params.id, tutor: req.user._id });
-  if (!booking) return res.status(404).json({ message: 'Booking not found.' });
-  if (booking.status !== 'awaiting_confirmation') {
-    return res.status(400).json({ message: 'There is no payment to confirm on this booking.' });
-  }
-
-  booking.status = 'confirmed';
-  booking.momo.confirmedAt = new Date();
-  await booking.save();
-  res.json({ booking });
-});
-
-// PATCH /api/bookings/:id/reject-payment  - tutor says the money did not arrive
-router.patch('/:id/reject-payment', requireRole('tutor'), async (req, res) => {
-  const booking = await Booking.findOne({ _id: req.params.id, tutor: req.user._id });
-  if (!booking) return res.status(404).json({ message: 'Booking not found.' });
-  if (booking.status !== 'awaiting_confirmation') {
-    return res.status(400).json({ message: 'There is no payment to reject on this booking.' });
-  }
-
-  booking.status = 'pending_payment';
-  booking.momo = undefined;
-  await booking.save();
-  res.json({ booking });
-});
 export default router;
