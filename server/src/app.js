@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import authRoutes from './routes/auth.js';
 import tutorRoutes from './routes/tutors.js';
+import bookingRoutes from './routes/bookings.js';
 
 const app = express();
 
@@ -14,5 +15,10 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/tutors', tutorRoutes);
+app.use('/api/bookings', bookingRoutes);
+
+app.use((req, res) => {
+  res.status(404).json({ message: 'Not found.' });
+});
 
 export default app;

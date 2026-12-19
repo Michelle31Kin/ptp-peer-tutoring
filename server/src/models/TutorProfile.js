@@ -14,7 +14,8 @@ const tutorProfileSchema = new mongoose.Schema(
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
     bio: { type: String, maxlength: 1000 },
     courses: { type: [courseSchema], default: [] },
-    hourlyRate: { type: Number, required: true, min: 1 }, // GHS per hour
+    sessionPrice: { type: Number, required: true, min: 1 },      // GHS per session
+    sessionMinutes: { type: Number, default: 60, min: 15, max: 240 }, // length of one session
     availability: { type: String, maxlength: 300 },
     momoNetwork: { type: String, enum: ['MTN MoMo', 'Telecel Cash', 'AirtelTigo Money'], default: 'MTN MoMo' },
     verified: { type: Boolean, default: false }, // set by an admin

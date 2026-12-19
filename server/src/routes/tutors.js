@@ -23,9 +23,12 @@ router.get('/me', requireAuth, requireRole('tutor'), async (req, res) => {
 
 // PUT /api/tutors/me  - create or update the logged-in tutor's profile
 router.put('/me', requireAuth, requireRole('tutor'), async (req, res) => {
-  const { bio, courses = [], hourlyRate, availability, momoNetwork } = req.body;
-  if (!hourlyRate || hourlyRate < 1) {
-    return res.status(400).json({ message: 'Please set an hourly rate in GHS.' });
+   const { bio, courses = [], sessionPrice, sessionMinutes, availability, momoNetwork } = req.body;
+  if (!sessionPrice || sessionPrice < 1) {
+    return res.status(400).json({ message: 'Please set a price per session in GHS.' });
+  }
+  if (!sessionMinutes || sessionMinutes < 15 || sessionMinutes > 240) {
+    return res.status(400).json({ message: 'Please set a valid session length between 15 and 240 minutes.' });
   }
   if (!Array.isArray(courses) || courses.length === 0) {
     return res.status(400).json({ message: 'Add at least one course you can teach.' });
@@ -34,7 +37,7 @@ router.put('/me', requireAuth, requireRole('tutor'), async (req, res) => {
 
   const profile = await TutorProfile.findOneAndUpdate(
     { user: req.user._id },
-    { bio, courses: cleanCourses, hourlyRate, availability, momoNetwork },
+    { bio, courses: cleanCourses, sessionPrice, sessionMinutes, availability, momoNetwork },
     { new: true, upsert: true, runValidators: true }
   );
   res.json({ profile });
