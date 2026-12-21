@@ -10,14 +10,14 @@ router.get('/', async (req, res) => {
   const filter = { verified: true };
   if (req.query.course) filter['courses.code'] = cleanCode(req.query.course);
   const tutors = await TutorProfile.find(filter)
-    .populate('user', 'name')
+    .populate('user', 'name photo')
     .sort({ ratingAvg: -1 });
   res.json({ tutors });
 });
 
 // GET /api/tutors/me  - the logged-in tutor's own profile
 router.get('/me', requireAuth, requireRole('tutor'), async (req, res) => {
-  const profile = await TutorProfile.findOne({ user: req.user._id });
+    const profile = await TutorProfile.findOne({ user: req.user._id }).select('+transcript');
   res.json({ profile });
 });
 

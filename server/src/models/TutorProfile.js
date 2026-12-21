@@ -21,6 +21,11 @@ const tutorProfileSchema = new mongoose.Schema(
     verified: { type: Boolean, default: false }, // set by an admin
     ratingAvg: { type: Number, default: 0 },
     ratingCount: { type: Number, default: 0 },
+        // Admin-only: hidden from every query unless asked for with .select('+transcript')
+    transcript: {
+      type: new mongoose.Schema({ file: String, originalName: String, uploadedAt: Date }, { _id: false }),
+      select: false,
+    },
   },
   { timestamps: true }
 );
