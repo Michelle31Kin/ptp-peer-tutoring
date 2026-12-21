@@ -5,6 +5,7 @@ import tutorRoutes from './routes/tutors.js';
 import bookingRoutes from './routes/bookings.js';
 import adminRoutes from './routes/admin.js';
 import reviewRoutes from './routes/reviews.js';
+import uploadRoutes, { UPLOAD_DIR } from './routes/uploads.js';
 
 const app = express();
 
@@ -20,6 +21,8 @@ app.use('/api/tutors', tutorRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/reviews', reviewRoutes);
+app.use('/api/uploads', uploadRoutes);
+app.use('/uploads/photos', express.static(`${UPLOAD_DIR}/photos`)); // photos are public; transcripts are not
 
 app.use((req, res) => {
   res.status(404).json({ message: 'Not found.' });
