@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
+import Avatar from '../components/Avatar.jsx';
 
-const initials = (name = '') => name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 const stars = (n) => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
 const ghs = (n) => 'GHS ' + Number(n || 0).toFixed(2);
 
@@ -70,7 +70,7 @@ export default function FindTutors() {
                 <tr key={t._id}>
                   <td>
                     <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                      <span className="av">{initials(name)}</span>
+                      <Avatar user={t.user} />
                       <div>
                         <Link to={`/tutors/${t._id}`} className="tname">{name}</Link>
                         {t.availability && <div className="note">{t.availability}</div>}

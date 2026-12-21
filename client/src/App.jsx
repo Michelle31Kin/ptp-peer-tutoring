@@ -5,6 +5,8 @@ import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 import FindTutors from './pages/FindTutors.jsx';
+import TutorProfile from './pages/TutorProfile.jsx';
+
 
 export default function App() {
   return (
@@ -15,7 +17,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/tutors" element={<FindTutors />} />
-        <Route path="/tutors/:id" element={<ComingSoon title="Tutor profile" />} />
+        <Route path="/tutors/:id" element={<TutorProfile />} />
         <Route path="/dashboard" element={<RequireRole role="learner"><ComingSoon title="Learner dashboard" /></RequireRole>} />
         <Route path="/tutor" element={<RequireRole role="tutor"><ComingSoon title="Tutor dashboard" /></RequireRole>} />
         <Route path="/admin" element={<RequireRole role="admin"><ComingSoon title="Admin dashboard" /></RequireRole>} />
