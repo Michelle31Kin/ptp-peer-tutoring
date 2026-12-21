@@ -103,3 +103,12 @@ tr:last-child td { border-bottom: 0; }
   .stack td { border: 0; padding: 3px 12px; }
   .num { text-align: left; }
 }
+/* Tutor profile */
+.two { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.profile-top { display: flex; gap: 16px; align-items: center; border-bottom: 1px solid var(--line); }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 3px; border: 1px solid; }
+.b-ok { color: var(--ok); background: #F0FDF4; border-color: #BBF7D0; }
+.price { font-size: 30px; font-weight: 600; color: var(--black); }
+.review { padding: 12px 0; border-top: 1px solid var(--line); }
+img.av { object-fit: cover; }
+@media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
