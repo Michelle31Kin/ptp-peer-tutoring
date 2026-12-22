@@ -1,11 +1,22 @@
 // Talks to the Express API. The base URL comes from client/.env (VITE_API_URL).
 const BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const TOKEN_KEY = 'ptp_token';
+const ACTIVE_KEY = 'ptp_last_active';
+export const IDLE_LIMIT_MS = 30 * 60 * 60 * 1000; // logged out after 30 hours away
+
+export const touch = () => localStorage.setItem(ACTIVE_KEY, String(Date.now()));
+export const idleTooLong = () => {
+  const last = Number(localStorage.getItem(ACTIVE_KEY) || 0);
+  return last > 0 && Date.now() - last > IDLE_LIMIT_MS;
+};
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
-export const setToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
+export const setToken = (t) => {
+  if (t) { localStorage.setItem(TOKEN_KEY, t); touch(); } else localStorage.removeItem(TOKEN_KEY);
+};
 
 async function send(path, options) {
+  if (getToken()) touch();
   let res;
   try {
     res = await fetch(BASE + path, options);

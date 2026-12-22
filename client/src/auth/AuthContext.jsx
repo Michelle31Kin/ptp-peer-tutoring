@@ -1,11 +1,17 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { api, getToken, setToken } from '../api.js';
+import { api, getToken, setToken, idleTooLong } from '../api.js';
 
 const AuthContext = createContext(null);
 
+// Away for more than 30 hours? Start logged out.
+function savedToken() {
+  if (getToken() && idleTooLong()) setToken(null);
+  return getToken();
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(Boolean(getToken()));
+  const [loading, setLoading] = useState(() => Boolean(savedToken()));
 
   // On page load, if a token is saved, ask the API who it belongs to.
   useEffect(() => {
@@ -16,6 +22,15 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
+  // If the tab stays open but unused for 30 hours, log out.
+  useEffect(() => {
+    if (!user) return;
+    const timer = setInterval(() => {
+      if (idleTooLong()) logout();
+    }, 10 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, [user]);
+
   const start = (d) => {
     setToken(d.token);
     setUser(d.user);
@@ -24,10 +39,10 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => start(await api('/auth/login', { method: 'POST', body: { email, password } }));
   const register = async (form) => start(await api('/auth/register', { method: 'POST', body: form }));
-  const logout = () => {
+  function logout() {
     setToken(null);
     setUser(null);
-  };
+  }
 
   return <AuthContext.Provider value={{ user, setUser, loading, login, register, logout }}>{children}</AuthContext.Provider>;
 }
