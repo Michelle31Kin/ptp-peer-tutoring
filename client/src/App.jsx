@@ -9,6 +9,7 @@ import TutorProfile from './pages/TutorProfile.jsx';
 import BookSession from './pages/BookSession.jsx';
 import PayMomo from './pages/PayMoMo.jsx';
 import MyBookings from './pages/MyBookings.jsx';
+import LearnerDashboard from './pages/LearnerDashboard.jsx';
 
 
 export default function App() {
@@ -23,9 +24,9 @@ export default function App() {
         <Route path="/tutors/:id" element={<TutorProfile />} />
         <Route path="/book/:id" element={<RequireRole role="learner"><BookSession /></RequireRole>} />
         <Route path="/pay/:id" element={<RequireRole role="learner"><PayMomo /></RequireRole>} />
-                <Route path="/bookings" element={<RequireRole role="learner"><MyBookings /></RequireRole>} />
+        <Route path="/bookings" element={<RequireRole role="learner"><MyBookings /></RequireRole>} />
         <Route path="/rate/:id" element={<RequireRole role="learner"><ComingSoon title="Rate a session" /></RequireRole>} />
-        <Route path="/dashboard" element={<RequireRole role="learner"><ComingSoon title="Learner dashboard" /></RequireRole>} />
+        <Route path="/dashboard" element={<RequireRole role="learner"><LearnerDashboard /></RequireRole>} />
         <Route path="/tutor" element={<RequireRole role="tutor"><ComingSoon title="Tutor dashboard" /></RequireRole>} />
         <Route path="/admin" element={<RequireRole role="admin"><ComingSoon title="Admin dashboard" /></RequireRole>} />
         <Route path="*" element={<ComingSoon title="Page not found" />} />
