@@ -21,7 +21,7 @@ router.get('/stats', async (req, res) => {
 
 // GET /api/admin/tutors/pending  - tutors waiting for approval
 router.get('/tutors/pending', async (req, res) => {
-  const tutors = await TutorProfile.find({ verified: false }).populate('user', 'name email phone');
+  const tutors = await TutorProfile.find({ verified: false }).select('+transcript').populate('user', 'name email phone photo');
   res.json({ tutors });
 });
 
