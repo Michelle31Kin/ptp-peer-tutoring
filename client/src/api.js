@@ -21,3 +21,14 @@ export async function api(path, { method = 'GET', body } = {}) {
   if (!res.ok) throw new Error(data.message || 'Something went wrong. Try again.');
   return data;
 }
+// Download a protected file (e.g. a transcript) and open it in a new tab.
+export async function openFile(path) {
+  const res = await fetch(BASE + path, { headers: { Authorization: `Bearer ${getToken()}` } });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || 'Could not open the file.');
+  }
+  const url = URL.createObjectURL(await res.blob());
+  window.open(url, '_blank', 'noopener');
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
