@@ -133,3 +133,12 @@ textarea { resize: vertical; min-height: 96px; }
 .b-chk { color: var(--blue); background: var(--ice); border-color: #BFDBFE; }
 .b-x { color: var(--bad); background: #FEF2F2; border-color: #FECACA; }
 @media (max-width: 860px) { .pay-grid { grid-template-columns: 1fr; } }
+/* My bookings */
+.b-pay { color: var(--warn); background: #FFFBEB; border-color: #FDE68A; }
+.b-done { color: #374151; background: #F3F4F6; border-color: var(--line); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; font-weight: 500; color: var(--mute); margin-bottom: -1px; }
+.tabs button.on { color: var(--black); border-bottom-color: var(--blue); }
+.tabs .count { font-size: 12px; color: var(--mute); margin-left: 2px; }
+.actions { white-space: nowrap; }
+.actions .btn { margin-left: 6px; }
