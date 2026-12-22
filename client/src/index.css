@@ -80,6 +80,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--blue); outline: 
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .lbl { font-size: 13px; font-weight: 600; margin: 14px 0 5px; }
+
 /* Page headers, tables, tags */
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -103,6 +104,7 @@ tr:last-child td { border-bottom: 0; }
   .stack td { border: 0; padding: 3px 12px; }
   .num { text-align: left; }
 }
+
 /* Tutor profile */
 .two { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .profile-top { display: flex; gap: 16px; align-items: center; border-bottom: 1px solid var(--line); }
@@ -112,6 +114,7 @@ tr:last-child td { border-bottom: 0; }
 .review { padding: 12px 0; border-top: 1px solid var(--line); }
 img.av { object-fit: cover; }
 @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+
 /* Book a session */
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 textarea { resize: vertical; min-height: 96px; }
@@ -119,6 +122,7 @@ textarea { resize: vertical; min-height: 96px; }
 .line-item.total { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 12px; font-size: 16px; }
 .line-item.total b { color: var(--black); }
 @media (max-width: 500px) { .row2 { grid-template-columns: 1fr; } }
+
 /* Pay by MoMo */
 .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
 .pay-card { background: var(--black); color: #D1D5DB; border-radius: 6px; padding: 22px 24px; }
@@ -133,6 +137,7 @@ textarea { resize: vertical; min-height: 96px; }
 .b-chk { color: var(--blue); background: var(--ice); border-color: #BFDBFE; }
 .b-x { color: var(--bad); background: #FEF2F2; border-color: #FECACA; }
 @media (max-width: 860px) { .pay-grid { grid-template-columns: 1fr; } }
+
 /* My bookings */
 .b-pay { color: var(--warn); background: #FFFBEB; border-color: #FDE68A; }
 .b-done { color: #374151; background: #F3F4F6; border-color: var(--line); }
@@ -142,6 +147,7 @@ textarea { resize: vertical; min-height: 96px; }
 .tabs .count { font-size: 12px; color: var(--mute); margin-left: 2px; }
 .actions { white-space: nowrap; }
 .actions .btn { margin-left: 6px; }
+
 /* Learner dashboard */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); border: 1px solid var(--line); border-radius: 6px; background: #fff; margin-bottom: 22px; }
 .stats div { padding: 14px 18px; border-right: 1px solid var(--line); }
@@ -156,6 +162,7 @@ textarea { resize: vertical; min-height: 96px; }
 .next-when { color: #fff; font-size: 20px; font-weight: 600; margin: 4px 0 8px; }
 .tag.dark { background: #1F2128; color: #E5E7EB; border-color: #2A2D36; }
 @media (max-width: 860px) { .stats div { border-right: 0; border-bottom: 1px solid var(--line); } .quick-search { flex-basis: 100%; } }
+
 /* Admin */
 .btn.okb { background: var(--ok); }
 .btn.okb:hover { background: #15803D; }
@@ -169,3 +176,17 @@ textarea { resize: vertical; min-height: 96px; }
 .cards { display: grid; gap: 16px; }
 .card-actions { display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--line); flex-wrap: wrap; }
 @media (max-width: 760px) { .todo { grid-template-columns: 1fr; } }
+
+/* Tutor pages */
+.ok-msg { color: var(--ok); font-size: 13px; min-height: 18px; margin-top: 8px; }
+.course-rows { display: grid; gap: 8px; margin: 14px 0 10px; }
+.course-row { display: grid; grid-template-columns: 130px 1fr 80px 44px; gap: 8px; }
+.steps { list-style: none; padding: 0; margin: 16px 0 20px; display: grid; gap: 12px; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; }
+.steps li::before { content: counter(s); grid-row: span 2; width: 28px; height: 28px; border-radius: 14px; display: grid; place-items: center; font-weight: 600; font-size: 13px; background: #F3F4F6; color: var(--mute); }
+.steps li.now::before { background: var(--blue); color: #fff; }
+.steps li.done::before { content: "✓"; background: #DCFCE7; color: var(--ok); }
+.steps li span { color: var(--mute); font-size: 14px; }
+.steps-card { max-width: 640px; }
+.notice { border-left: 3px solid var(--blue); border-radius: 0 6px 6px 0; }
+@media (max-width: 600px) { .course-row { grid-template-columns: 1fr 1fr; } }

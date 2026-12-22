@@ -7,13 +7,16 @@ import ComingSoon from './pages/ComingSoon.jsx';
 import FindTutors from './pages/FindTutors.jsx';
 import TutorProfile from './pages/TutorProfile.jsx';
 import BookSession from './pages/BookSession.jsx';
-import PayMomo from './pages/PayMoMo.jsx';
+import PayMomo from './pages/PayMomo.jsx';
 import MyBookings from './pages/MyBookings.jsx';
 import LearnerDashboard from './pages/LearnerDashboard.jsx';
 import AdminDashboard from './pages/AdminDashboard.jsx';
 import AdminTutors from './pages/AdminTutors.jsx';
 import AdminPayments from './pages/AdminPayments.jsx';
-
+import TutorDashboard from './pages/TutorDashboard.jsx';
+import TutorProfileEdit from './pages/TutorProfileEdit.jsx';
+import TutorSessions from './pages/TutorSessions.jsx';
+import TutorEarnings from './pages/TutorEarnings.jsx';
 
 export default function App() {
   return (
@@ -30,8 +33,11 @@ export default function App() {
         <Route path="/bookings" element={<RequireRole role="learner"><MyBookings /></RequireRole>} />
         <Route path="/rate/:id" element={<RequireRole role="learner"><ComingSoon title="Rate a session" /></RequireRole>} />
         <Route path="/dashboard" element={<RequireRole role="learner"><LearnerDashboard /></RequireRole>} />
-        <Route path="/tutor" element={<RequireRole role="tutor"><ComingSoon title="Tutor dashboard" /></RequireRole>} />
-                <Route path="/admin" element={<RequireRole role="admin"><AdminDashboard /></RequireRole>} />
+        <Route path="/tutor" element={<RequireRole role="tutor"><TutorDashboard /></RequireRole>} />
+        <Route path="/tutor/profile" element={<RequireRole role="tutor"><TutorProfileEdit /></RequireRole>} />
+        <Route path="/tutor/sessions" element={<RequireRole role="tutor"><TutorSessions /></RequireRole>} />
+        <Route path="/tutor/earnings" element={<RequireRole role="tutor"><TutorEarnings /></RequireRole>} />
+        <Route path="/admin" element={<RequireRole role="admin"><AdminDashboard /></RequireRole>} />
         <Route path="/admin/tutors" element={<RequireRole role="admin"><AdminTutors /></RequireRole>} />
         <Route path="/admin/payments" element={<RequireRole role="admin"><AdminPayments /></RequireRole>} />
         <Route path="*" element={<ComingSoon title="Page not found" />} />
