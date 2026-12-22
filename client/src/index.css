@@ -142,3 +142,17 @@ textarea { resize: vertical; min-height: 96px; }
 .tabs .count { font-size: 12px; color: var(--mute); margin-left: 2px; }
 .actions { white-space: nowrap; }
 .actions .btn { margin-left: 6px; }
+/* Learner dashboard */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); border: 1px solid var(--line); border-radius: 6px; background: #fff; margin-bottom: 22px; }
+.stats div { padding: 14px 18px; border-right: 1px solid var(--line); }
+.stats div:last-child { border-right: 0; }
+.stats b { display: block; font-size: 24px; color: var(--black); font-weight: 600; font-variant-numeric: tabular-nums; }
+.stats span { font-size: 13px; color: var(--mute); }
+.head.sm { align-items: center; margin-bottom: 10px; }
+.quick-search { display: flex; gap: 8px; flex: 0 1 380px; }
+.next-card { background: var(--black); color: #D1D5DB; border-radius: 6px; padding: 18px 20px; }
+.next-card .note { color: #9CA3AF; }
+.next-card b { color: #fff; }
+.next-when { color: #fff; font-size: 20px; font-weight: 600; margin: 4px 0 8px; }
+.tag.dark { background: #1F2128; color: #E5E7EB; border-color: #2A2D36; }
+@media (max-width: 860px) { .stats div { border-right: 0; border-bottom: 1px solid var(--line); } .quick-search { flex-basis: 100%; } }
