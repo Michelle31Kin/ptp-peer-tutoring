@@ -10,6 +10,9 @@ import BookSession from './pages/BookSession.jsx';
 import PayMomo from './pages/PayMoMo.jsx';
 import MyBookings from './pages/MyBookings.jsx';
 import LearnerDashboard from './pages/LearnerDashboard.jsx';
+import AdminDashboard from './pages/AdminDashboard.jsx';
+import AdminTutors from './pages/AdminTutors.jsx';
+import AdminPayments from './pages/AdminPayments.jsx';
 
 
 export default function App() {
@@ -28,7 +31,9 @@ export default function App() {
         <Route path="/rate/:id" element={<RequireRole role="learner"><ComingSoon title="Rate a session" /></RequireRole>} />
         <Route path="/dashboard" element={<RequireRole role="learner"><LearnerDashboard /></RequireRole>} />
         <Route path="/tutor" element={<RequireRole role="tutor"><ComingSoon title="Tutor dashboard" /></RequireRole>} />
-        <Route path="/admin" element={<RequireRole role="admin"><ComingSoon title="Admin dashboard" /></RequireRole>} />
+                <Route path="/admin" element={<RequireRole role="admin"><AdminDashboard /></RequireRole>} />
+        <Route path="/admin/tutors" element={<RequireRole role="admin"><AdminTutors /></RequireRole>} />
+        <Route path="/admin/payments" element={<RequireRole role="admin"><AdminPayments /></RequireRole>} />
         <Route path="*" element={<ComingSoon title="Page not found" />} />
       </Routes>
     </>

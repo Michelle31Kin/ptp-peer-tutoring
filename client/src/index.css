@@ -156,3 +156,16 @@ textarea { resize: vertical; min-height: 96px; }
 .next-when { color: #fff; font-size: 20px; font-weight: 600; margin: 4px 0 8px; }
 .tag.dark { background: #1F2128; color: #E5E7EB; border-color: #2A2D36; }
 @media (max-width: 860px) { .stats div { border-right: 0; border-bottom: 1px solid var(--line); } .quick-search { flex-basis: 100%; } }
+/* Admin */
+.btn.okb { background: var(--ok); }
+.btn.okb:hover { background: #15803D; }
+.btn.badb { background: #fff; color: var(--bad); border: 1px solid #F3C4C4; }
+.btn.badb:hover { background: #FEF2F2; }
+.todo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.todo-item { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: inherit; }
+.todo-item:hover { border-color: var(--blue); text-decoration: none; }
+.pill { min-width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; font-weight: 600; background: #F3F4F6; color: var(--mute); padding: 0 10px; }
+.pill.hot { background: var(--blue); color: #fff; }
+.cards { display: grid; gap: 16px; }
+.card-actions { display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--line); flex-wrap: wrap; }
+@media (max-width: 760px) { .todo { grid-template-columns: 1fr; } }
