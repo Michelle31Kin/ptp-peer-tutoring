@@ -67,7 +67,7 @@ router.patch('/:id/pay', requireRole('learner'), async (req, res) => {
   const { transactionId, senderNumber } = req.body;
   const txn = String(transactionId || '').replace(/\s+/g, '');
   if (!/^\d{10,12}$/.test(txn)) {
-    return res.status(400).json({ message: 'Enter the 10–12 digit transaction ID from your MoMo SMS.' });
+  return res.status(400).json({ message: 'Enter the 10 to 12 digit transaction ID from your MoMo SMS.' });
   }
 
   const booking = await Booking.findOne({ _id: req.params.id, learner: req.user._id });

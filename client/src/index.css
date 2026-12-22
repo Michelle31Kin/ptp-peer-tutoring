@@ -119,3 +119,17 @@ textarea { resize: vertical; min-height: 96px; }
 .line-item.total { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 12px; font-size: 16px; }
 .line-item.total b { color: var(--black); }
 @media (max-width: 500px) { .row2 { grid-template-columns: 1fr; } }
+/* Pay by MoMo */
+.pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.pay-card { background: var(--black); color: #D1D5DB; border-radius: 6px; padding: 22px 24px; }
+.pay-amount { color: #fff; font-size: 32px; font-weight: 600; margin: 4px 0 14px; }
+.pay-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #23262F; font-size: 14px; }
+.pay-row b { color: #fff; }
+.pay-val { display: flex; align-items: center; gap: 10px; }
+.copy { background: none; border: 1px solid #333; color: #D1D5DB; border-radius: 3px; padding: 2px 8px; font-size: 12px; }
+.copy:hover { border-color: #555; color: #fff; }
+.pay-card ol { margin: 14px 0 0; padding-left: 18px; font-size: 14px; display: grid; gap: 4px; }
+.pay-card ol b { color: #fff; }
+.b-chk { color: var(--blue); background: var(--ice); border-color: #BFDBFE; }
+.b-x { color: var(--bad); background: #FEF2F2; border-color: #FECACA; }
+@media (max-width: 860px) { .pay-grid { grid-template-columns: 1fr; } }
