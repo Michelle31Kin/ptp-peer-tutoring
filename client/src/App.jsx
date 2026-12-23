@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import NavBar from './components/NavBar.jsx';
+import Tutorial from './components/Tutorial.jsx';
 import RequireRole from './components/RequireRole.jsx';
 import Login from './pages/Login.jsx';
 import Home from './pages/Home.jsx';
@@ -33,6 +34,7 @@ export default function App() {
   return (
     <>
       <NavBar />
+      <Tutorial />
       <Suspense fallback={<main><div className="wrap"><p className="sub">Loading…</p></div></main>}>
       <Routes>
         <Route path="/" element={<Home />} />

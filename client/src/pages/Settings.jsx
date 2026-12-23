@@ -89,6 +89,12 @@ export default function Settings() {
           <button className="btn" disabled={busy === 'info'}>{busy === 'info' ? 'Saving…' : 'Save details'}</button>
         </form>
 
+        <section className="panel pad">
+          <h2>Tutorial</h2>
+          <p className="sub">The short walkthrough you saw when you first logged in.</p>
+          <button type="button" className="btn line sm" style={{ marginTop: 12 }} onClick={() => window.dispatchEvent(new Event('ptp:tour'))}>Show the tutorial again</button>
+        </section>
+
         <form className="panel pad" onSubmit={savePassword} noValidate>
           <h2>Change password</h2>
           <label htmlFor="cur">Current password</label>
