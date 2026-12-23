@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout.jsx';
 import { homeFor, useAuth } from '../auth/AuthContext.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
 
 const DOMAIN = '@st.ug.edu.gh';
 
@@ -56,7 +57,7 @@ export default function Signup() {
         <input id="phone" type="tel" autoComplete="tel" placeholder="024 000 0000" value={form.phone} onChange={set('phone')} />
         <p className="hint">{form.role === 'tutor' ? 'PTP pays your earnings to this number.' : 'The number you will pay from.'}</p>
         <label htmlFor="password">Password</label>
-        <input id="password" type="password" autoComplete="new-password" value={form.password} onChange={set('password')} />
+        <PasswordInput id="password" autoComplete="new-password" value={form.password} onChange={set('password')} />
         <p className="hint">At least 8 characters.</p>
         <p className="err" role="alert">{error}</p>
         <button className="btn full" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>

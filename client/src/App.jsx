@@ -1,30 +1,39 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import NavBar from './components/NavBar.jsx';
 import RequireRole from './components/RequireRole.jsx';
 import Login from './pages/Login.jsx';
-import Signup from './pages/Signup.jsx';
-import FindTutors from './pages/FindTutors.jsx';
-import TutorProfile from './pages/TutorProfile.jsx';
-import BookSession from './pages/BookSession.jsx';
-import PayMomo from './pages/PayMomo.jsx';
-import MyBookings from './pages/MyBookings.jsx';
-import LearnerDashboard from './pages/LearnerDashboard.jsx';
-import AdminDashboard from './pages/AdminDashboard.jsx';
-import AdminTutors from './pages/AdminTutors.jsx';
-import AdminPayments from './pages/AdminPayments.jsx';
-import TutorDashboard from './pages/TutorDashboard.jsx';
-import TutorProfileEdit from './pages/TutorProfileEdit.jsx';
-import TutorSessions from './pages/TutorSessions.jsx';
-import TutorEarnings from './pages/TutorEarnings.jsx';
-import RateSession from './pages/RateSession.jsx';
-import Settings from './pages/Settings.jsx';
 import Home from './pages/Home.jsx';
-import NotFound from './pages/NotFound.jsx';
+
+// Each page downloads only when it's opened, so the first visit is quicker.
+const Signup = lazy(() => import('./pages/Signup.jsx'));
+const FindTutors = lazy(() => import('./pages/FindTutors.jsx'));
+const TutorProfile = lazy(() => import('./pages/TutorProfile.jsx'));
+const BookSession = lazy(() => import('./pages/BookSession.jsx'));
+const PayMomo = lazy(() => import('./pages/PayMomo.jsx'));
+const MyBookings = lazy(() => import('./pages/MyBookings.jsx'));
+const LearnerDashboard = lazy(() => import('./pages/LearnerDashboard.jsx'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard.jsx'));
+const AdminTutors = lazy(() => import('./pages/AdminTutors.jsx'));
+const AdminPayments = lazy(() => import('./pages/AdminPayments.jsx'));
+const TutorDashboard = lazy(() => import('./pages/TutorDashboard.jsx'));
+const TutorProfileEdit = lazy(() => import('./pages/TutorProfileEdit.jsx'));
+const TutorSessions = lazy(() => import('./pages/TutorSessions.jsx'));
+const TutorEarnings = lazy(() => import('./pages/TutorEarnings.jsx'));
+const RateSession = lazy(() => import('./pages/RateSession.jsx'));
+const Settings = lazy(() => import('./pages/Settings.jsx'));
+const NotFound = lazy(() => import('./pages/NotFound.jsx'));
+const Messages = lazy(() => import('./pages/Messages.jsx'));
+const SessionRoom = lazy(() => import('./pages/SessionRoom.jsx'));
+const AdminPayouts = lazy(() => import('./pages/AdminPayouts.jsx'));
+const AdminBookings = lazy(() => import('./pages/AdminBookings.jsx'));
+const AdminUsers = lazy(() => import('./pages/AdminUsers.jsx'));
 
 export default function App() {
   return (
     <>
       <NavBar />
+      <Suspense fallback={<main><div className="wrap"><p className="sub">Loading…</p></div></main>}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
@@ -44,8 +53,14 @@ export default function App() {
         <Route path="/admin/tutors" element={<RequireRole role="admin"><AdminTutors /></RequireRole>} />
         <Route path="/admin/payments" element={<RequireRole role="admin"><AdminPayments /></RequireRole>} />
         <Route path="/settings" element={<RequireRole><Settings /></RequireRole>} />
+        <Route path="/messages" element={<RequireRole><Messages /></RequireRole>} />
+        <Route path="/room/:id" element={<RequireRole><SessionRoom /></RequireRole>} />
+        <Route path="/admin/payouts" element={<RequireRole role="admin"><AdminPayouts /></RequireRole>} />
+        <Route path="/admin/bookings" element={<RequireRole role="admin"><AdminBookings /></RequireRole>} />
+        <Route path="/admin/users" element={<RequireRole role="admin"><AdminUsers /></RequireRole>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
     </>
   );
 }

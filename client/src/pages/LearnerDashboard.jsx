@@ -26,7 +26,6 @@ export default function LearnerDashboard() {
   const next = upcoming.find((b) => b.status === 'confirmed' && new Date(b.scheduledAt) >= now);
   const toPay = all.filter((b) => b.status === 'pending_payment');
   const done = all.filter((b) => b.status === 'completed');
-  const spent = all.filter((b) => ['confirmed', 'completed'].includes(b.status)).reduce((s, b) => s + (b.amount || 0), 0);
   const first = user?.name?.split(' ')[0] || '';
 
   const search = (e) => {
@@ -50,7 +49,7 @@ export default function LearnerDashboard() {
         <div><b>{upcoming.length}</b><span>upcoming sessions</span></div>
         <div><b>{toPay.length}</b><span>waiting for payment</span></div>
         <div><b>{done.length}</b><span>sessions completed</span></div>
-        <div><b>{ghs(spent)}</b><span>paid to PTP</span></div>
+        <div><b>{ghs(user?.credit || 0)}</b><span>PTP credit for your next booking</span></div>
       </div>
 
       <div className="two">
@@ -70,7 +69,10 @@ export default function LearnerDashboard() {
                     <td><span className="tag">{b.course}</span></td>
                     <td>{b.tutor?.name}</td>
                     <td><Badge status={b.status} /></td>
-                    <td className="num">{b.status === 'pending_payment' && <Link to={`/pay/${b._id}`} className="btn sm">Pay now</Link>}</td>
+                    <td className="num">
+                      {b.status === 'pending_payment' && <Link to={`/pay/${b._id}`} className="btn sm">Pay now</Link>}
+                      {b.status === 'confirmed' && <Link to={`/room/${b._id}`} className="btn sm line">Room</Link>}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -86,6 +88,7 @@ export default function LearnerDashboard() {
                 <p className="next-when">{when(next.scheduledAt)}</p>
                 <p><span className="tag dark">{next.course}</span> with <b>{next.tutor?.name}</b></p>
                 <p className="note" style={{ marginTop: 6 }}>{next.sessionMinutes} minutes</p>
+                <Link to={`/room/${next._id}`} className="btn sm" style={{ marginTop: 12 }}>Open session room</Link>
               </>
             ) : <p style={{ marginTop: 6 }}>No confirmed session yet.</p>}
           </div>

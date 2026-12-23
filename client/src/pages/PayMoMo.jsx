@@ -75,7 +75,7 @@ export default function PayMomo() {
   if (info.status !== 'pending_payment') {
     const msg = {
       awaiting_confirmation: ['Payment submitted', 'PTP is checking your payment against its MoMo messages. This usually takes a few hours. Your booking is confirmed once it matches.'],
-      confirmed: ['Payment confirmed', 'Your session is booked. You can find it in My bookings.'],
+      confirmed: ['Confirmed', info.amount === 0 ? 'Your PTP credit covered this session, so there is nothing to pay. It is booked.' : 'Your session is booked. You can find it in My bookings.'],
       completed: ['Session completed', 'This session has already taken place.'],
       cancelled: ['Booking cancelled', 'This booking was cancelled, so there is nothing to pay.'],
     }[info.status] || ['Booking updated', ''];
@@ -102,6 +102,7 @@ export default function PayMomo() {
         <section className="pay-card">
           <p>Send exactly</p>
           <p className="pay-amount">{ghs(info.amount)}</p>
+          {info.creditUsed > 0 && <p className="note" style={{ color: '#9CA3AF', marginTop: -8, marginBottom: 12 }}>{ghs(info.price)} session − {ghs(info.creditUsed)} PTP credit</p>}
           <div className="pay-row"><span>To</span><b>{info.payTo}</b></div>
           {info.momoNumber
             ? <CopyRow label="MoMo number" value={info.momoNumber} shown={spaced(info.momoNumber)} />

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { Badge } from './MyBookings.jsx';
 import { ghs, when } from './tutorShared.js';
@@ -66,9 +67,10 @@ export default function TutorSessions() {
                   <td><span className="tag">{b.course}</span></td>
                   <td>{b.learner?.name}<div className="note">{b.learner?.phone}</div></td>
                   <td className="note" style={{ maxWidth: 240 }}>{b.note || '—'}</td>
-                  <td className="num">{ghs(b.amount)}</td>
+                  <td className="num">{ghs(b.chargedAmount ?? b.amount)}</td>
                   <td><Badge status={b.status} /></td>
                   <td className="num actions">
+                    {b.status === 'confirmed' && <Link to={`/room/${b._id}`} className="btn sm">Session room</Link>}
                     {b.status === 'confirmed' && (
                       <button className="btn sm okb" disabled={!started || busy === b._id} title={started ? '' : 'You can mark it done once it has started'} onClick={() => act(b, 'complete')}>Mark done</button>
                     )}

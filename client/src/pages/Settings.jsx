@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { api, upload } from '../api.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import Avatar from '../components/Avatar.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
 
 export default function Settings() {
   const { user, setUser } = useAuth();
@@ -91,11 +92,11 @@ export default function Settings() {
         <form className="panel pad" onSubmit={savePassword} noValidate>
           <h2>Change password</h2>
           <label htmlFor="cur">Current password</label>
-          <input id="cur" type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} />
+          <PasswordInput id="cur" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} />
           <label htmlFor="new">New password</label>
-          <input id="new" type="password" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} />
+          <PasswordInput id="new" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} />
           <label htmlFor="again">New password again</label>
-          <input id="again" type="password" autoComplete="new-password" value={pw.again} onChange={(e) => setPw({ ...pw, again: e.target.value })} />
+          <PasswordInput id="again" autoComplete="new-password" value={pw.again} onChange={(e) => setPw({ ...pw, again: e.target.value })} />
           <Msg box="pw" />
           <button className="btn" disabled={busy === 'pw'}>{busy === 'pw' ? 'Changing…' : 'Change password'}</button>
         </form>
