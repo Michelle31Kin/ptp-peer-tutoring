@@ -20,6 +20,10 @@ export default function NavBar() {
   const location = useLocation();
   const [unread, setUnread] = useState(0);
   const [theme, setThemeState] = useState(currentTheme());
+  const [open, setOpen] = useState(false); // phone menu
+
+  // Close the phone menu whenever the page changes.
+  useEffect(() => setOpen(false), [location.pathname]);
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
@@ -39,6 +43,13 @@ export default function NavBar() {
     <header className="nav">
       <div className="wrap">
         <Link to="/" className="brand" aria-label="PTP Learn home"><Logo /></Link>
+        <button type="button" className="menu-btn" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="nav-menu" onClick={() => setOpen(!open)}>
+          {unread > 0 && !open && <span className="menu-dot" />}
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          </svg>
+        </button>
+        <div id="nav-menu" className={`nav-menu ${open ? 'open' : ''}`}>
         <nav className="links">
           {links.map(([to, label]) => (
             <NavLink key={to} to={to} end>
@@ -69,6 +80,7 @@ export default function NavBar() {
               <Link to="/signup" className="solid">Sign up</Link>
             </>
           )}
+        </div>
         </div>
       </div>
     </header>
