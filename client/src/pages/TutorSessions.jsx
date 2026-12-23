@@ -1,18 +1,25 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
+import Avatar from '../components/Avatar.jsx';
 import { Badge } from './MyBookings.jsx';
-import { ghs, when } from './tutorShared.js';
+import { ghs } from './tutorShared.js';
 
 const TABS = [
   ['upcoming', 'Upcoming', (b) => b.status === 'confirmed'],
   ['waiting', 'Waiting for payment', (b) => ['pending_payment', 'awaiting_confirmation'].includes(b.status)],
   ['past', 'Past', (b) => ['completed', 'cancelled'].includes(b.status)],
 ];
+const ref = (id) => 'PTP-' + String(id).slice(-6).toUpperCase();
+const dayNum = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric' });
+const month = (d) => new Date(d).toLocaleDateString('en-GB', { month: 'short' });
+const weekdayTime = (d) => new Date(d).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+const fullDate = (d) => new Date(d).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
 export default function TutorSessions() {
   const [bookings, setBookings] = useState(null);
   const [tab, setTab] = useState('upcoming');
+  const [openId, setOpenId] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
 
@@ -22,7 +29,7 @@ export default function TutorSessions() {
   async function act(b, action) {
     const q = action === 'complete'
       ? `Mark ${b.course} with ${b.learner?.name} as done? The learner will then be able to rate you.`
-      : `Cancel ${b.course} with ${b.learner?.name} on ${when(b.scheduledAt)}?`;
+      : `Cancel ${b.course} with ${b.learner?.name} on ${fullDate(b.scheduledAt)}?`;
     if (!window.confirm(q)) return;
     setBusy(b._id);
     setError('');
@@ -42,47 +49,65 @@ export default function TutorSessions() {
 
   return (
     <main><div className="wrap">
-      <div className="head"><div><h1>My sessions</h1><p className="sub">Mark each session as done after you've taught it.</p></div></div>
+      <div className="head"><div><h1>My sessions</h1><p className="sub">Tap a session to see its details.</p></div></div>
 
       <div className="tabs" role="tablist">
         {TABS.map(([key, label, f]) => (
-          <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? 'on' : ''} onClick={() => setTab(key)}>
+          <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? 'on' : ''} onClick={() => { setTab(key); setOpenId(''); }}>
             {label} <span className="count">{(bookings || []).filter(f).length}</span>
           </button>
         ))}
       </div>
       {error && <p className="err" role="alert">{error}</p>}
 
-      <div className="panel scroll">
-        <table className="stack">
-          <thead><tr><th>When</th><th>Course</th><th>Learner</th><th>Note</th><th className="num">Amount</th><th>Status</th><th></th></tr></thead>
-          <tbody>
-            {bookings === null && <tr><td colSpan="7" className="empty">Loading…</td></tr>}
-            {bookings && list.length === 0 && <tr><td colSpan="7" className="empty">Nothing here yet.</td></tr>}
-            {list.map((b) => {
-              const started = new Date(b.scheduledAt) <= new Date();
-              return (
-                <tr key={b._id}>
-                  <td>{when(b.scheduledAt)}<div className="note">{b.sessionMinutes} min</div></td>
-                  <td><span className="tag">{b.course}</span></td>
-                  <td>{b.learner?.name}<div className="note">{b.learner?.phone}</div></td>
-                  <td className="note" style={{ maxWidth: 240 }}>{b.note || '—'}</td>
-                  <td className="num">{ghs(b.chargedAmount ?? b.amount)}</td>
-                  <td><Badge status={b.status} /></td>
-                  <td className="num actions">
+      {bookings === null && <p className="sub">Loading…</p>}
+      {bookings && list.length === 0 && <div className="panel empty">Nothing here yet.</div>}
+
+      <div className="session-list">
+        {list.map((b) => {
+          const open = openId === b._id;
+          const started = new Date(b.scheduledAt) <= new Date();
+          return (
+            <article key={b._id} className={`session-card panel ${open ? 'open' : ''}`}>
+              <button type="button" className="session-row" aria-expanded={open} onClick={() => setOpenId(open ? '' : b._id)}>
+                <span className="date-chip"><b>{dayNum(b.scheduledAt)}</b><span>{month(b.scheduledAt)}</span></span>
+                <span className="session-main">
+                  <span className="session-title">{b.learner?.name} <span className="tag">{b.course}</span></span>
+                  <span className="session-meta"><span className="note">{weekdayTime(b.scheduledAt)} · {b.sessionMinutes} min</span><Badge status={b.status} /></span>
+                </span>
+                <svg className="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+              </button>
+
+              {open && (
+                <div className="session-details">
+                  <div className="detail-grid">
+                    <div className="learner-line"><Avatar user={b.learner} size={36} /><div><b>{b.learner?.name}</b><div className="note mono">{b.learner?.phone || 'No phone'}</div></div></div>
+                    <div><span className="note">When</span><p>{fullDate(b.scheduledAt)}</p></div>
+                    <div><span className="note">Course</span><p>{b.course}</p></div>
+                    <div><span className="note">Length</span><p>{b.minutesUsed ? `${b.minutesUsed} of ${b.sessionMinutes} min used` : `${b.sessionMinutes} min booked`}</p></div>
+                    <div><span className="note">Session price</span><p>{ghs(b.chargedAmount ?? b.amount)}</p></div>
+                    <div><span className="note">Reference</span><p className="mono">{ref(b._id)}</p></div>
+                  </div>
+                  <div className="learner-note">
+                    <span className="note">What they need help with</span>
+                    <p>{b.note || 'No note.'}</p>
+                  </div>
+                  <div className="pad card-actions">
                     {b.status === 'confirmed' && <Link to={`/room/${b._id}`} className="btn sm">Session room</Link>}
+                    <Link to={`/messages?with=${b.learner?._id}`} className="btn sm line">Message {b.learner?.name?.split(' ')[0]}</Link>
+                    <span style={{ flex: 1 }} />
                     {b.status === 'confirmed' && (
                       <button className="btn sm okb" disabled={!started || busy === b._id} title={started ? '' : 'You can mark it done once it has started'} onClick={() => act(b, 'complete')}>Mark done</button>
                     )}
                     {['pending_payment', 'awaiting_confirmation', 'confirmed'].includes(b.status) && (
-                      <button className="btn sm line" disabled={busy === b._id} onClick={() => act(b, 'cancel')}>Cancel</button>
+                      <button className="btn sm badb" disabled={busy === b._id} onClick={() => act(b, 'cancel')}>Cancel</button>
                     )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                  </div>
+                </div>
+              )}
+            </article>
+          );
+        })}
       </div>
     </div></main>
   );
