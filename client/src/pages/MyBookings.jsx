@@ -84,10 +84,11 @@ export default function MyBookings() {
                 <td>{when(b.scheduledAt)}<div className="note">{b.sessionMinutes} min</div></td>
                 <td><span className="tag">{b.course}</span></td>
                 <td>{b.tutor?.name}</td>
-                <td className="num">{ghs(b.amount)}</td>
+                <td className="num">{ghs(b.chargedAmount ?? b.amountDue ?? b.amount)}{b.creditUsed > 0 && <div className="note">+{ghs(b.creditUsed)} credit</div>}</td>
                 <td><Badge status={b.status} /></td>
                 <td className="num actions">
                   {b.status === 'pending_payment' && <Link to={`/pay/${b._id}`} className="btn sm">Pay now</Link>}
+                  {b.status === 'confirmed' && <Link to={`/room/${b._id}`} className="btn sm">Session room</Link>}
                   {b.status === 'completed' && <Link to={`/rate/${b._id}`} className="btn sm line">Rate</Link>}
                   {['pending_payment', 'awaiting_confirmation', 'confirmed'].includes(b.status) && (
                     <button className="btn sm line" onClick={() => cancel(b)}>Cancel</button>

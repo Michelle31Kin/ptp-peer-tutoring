@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout.jsx';
 import { homeFor, useAuth } from '../auth/AuthContext.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -37,7 +38,7 @@ export default function Login() {
         <label htmlFor="email">Email</label>
         <input id="email" type="email" autoComplete="email" placeholder="you@st.ug.edu.gh" value={email} onChange={(e) => setEmail(e.target.value)} />
         <label htmlFor="password">Password</label>
-        <input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <PasswordInput id="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         <p className="err" role="alert">{error}</p>
         <button className="btn full" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
       </form>

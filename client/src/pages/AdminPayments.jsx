@@ -17,7 +17,7 @@ export default function AdminPayments() {
 
   async function act(b, action) {
     const msg = action === 'confirm'
-      ? `Confirm ${ghs(b.amount)} from ${b.learner?.name}? Only do this if transaction ${b.momo?.transactionId} is in PTP's MoMo messages.`
+      ? `Confirm ${ghs(b.amountDue ?? b.amount)} from ${b.learner?.name}? Only do this if transaction ${b.momo?.transactionId} is in PTP's MoMo messages.`
       : `Reject this payment? ${b.learner?.name}'s booking goes back to "Awaiting payment".`;
     if (!window.confirm(msg)) return;
     setBusy(b._id);
@@ -57,7 +57,7 @@ export default function AdminPayments() {
                 <td>{b.learner?.name}<div className="note">{b.learner?.phone}</div></td>
                 <td><span className="mono">{b.momo?.senderNumber}</span></td>
                 <td><b className="mono">{b.momo?.transactionId}</b></td>
-                <td className="num"><b>{ghs(b.amount)}</b></td>
+                <td className="num"><b>{ghs(b.amountDue ?? b.amount)}</b></td>
                 <td><span className="tag">{b.course}</span> {b.tutor?.name}<div className="note">{when(b.scheduledAt)}</div></td>
                 <td className="num actions">
                   <button className="btn sm badb" disabled={busy === b._id} onClick={() => act(b, 'reject')}>Reject</button>

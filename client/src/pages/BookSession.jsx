@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import Avatar from '../components/Avatar.jsx';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 const ghs = (n) => 'GHS ' + Number(n || 0).toFixed(2);
 const pad = (n) => String(n).padStart(2, '0');
@@ -10,6 +11,7 @@ const toDateInput = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.
 export default function BookSession() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user, setUser } = useAuth();
   const [tutor, setTutor] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [form, setForm] = useState({ course: '', date: '', time: '16:00', note: '' });
@@ -34,6 +36,7 @@ export default function BookSession() {
   if (!tutor) return <main><div className="wrap"><p className="sub">Loading…</p></div></main>;
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+  const creditUsed = Math.min(user?.credit || 0, tutor.sessionPrice);
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
 
@@ -50,6 +53,7 @@ export default function BookSession() {
         body: { tutorProfileId: tutor._id, course: form.course, scheduledAt: scheduledAt.toISOString(), note: form.note.trim() },
       });
       const booking = d.booking ?? d;
+      if (typeof d.credit === 'number') setUser({ ...user, credit: d.credit });
       navigate(`/pay/${booking._id}`);
     } catch (err) {
       setError(err.message);
@@ -99,7 +103,8 @@ export default function BookSession() {
           </div>
           <div className="pad">
             <div className="line-item"><span>Price per session</span><b>{ghs(tutor.sessionPrice)}</b></div>
-            <div className="line-item total"><span>You pay</span><b>{ghs(tutor.sessionPrice)}</b></div>
+            {creditUsed > 0 && <div className="line-item"><span>Your PTP credit</span><b>− {ghs(creditUsed)}</b></div>}
+            <div className="line-item total"><span>You pay</span><b>{ghs(tutor.sessionPrice - creditUsed)}</b></div>
             <p className="note" style={{ marginTop: 12 }}>
               Next you'll send this amount to PTP by MoMo. Your booking is confirmed once PTP checks the payment.
             </p>

@@ -105,6 +105,7 @@ export default function TutorDashboard() {
               <p className="next-when">{when(next.scheduledAt)}</p>
               <p><span className="tag dark">{next.course}</span> with <b>{next.learner?.name}</b></p>
               {next.note && <p className="note" style={{ marginTop: 8 }}>“{next.note}”</p>}
+              <Link to={`/room/${next._id}`} className="btn sm" style={{ marginTop: 12 }}>Open session room</Link>
             </>
           ) : <p style={{ marginTop: 6 }}>Nothing booked yet.</p>}
         </aside>
