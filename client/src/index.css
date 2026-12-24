@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
 :root {
   --black: #0A0A0F; --char: #16181F;
@@ -370,3 +370,169 @@ input:disabled { background: var(--soft2); color: var(--mute); }
 .tour-actions { display: flex; align-items: center; gap: 8px; }
 .tour-skip { background: none; border: 0; color: var(--mute); padding: 8px 4px; }
 .tour-skip:hover { color: var(--ink); text-decoration: underline; }
+
+/* =====================================================================
+   CALM THEME (Notion × YouTube): blue for actions, amber for money/ratings.
+   This block overrides the older styles above.
+   ===================================================================== */
+:root {
+  --bg: #FFFFFF; --card: #F7F7F7; --soft: #F2F2F2; --soft2: #F2F2F2; --line: #E5E5E5; --input-line: #D4D4D4;
+  --ink: #0F0F0F; --head: #0F0F0F; --mute: #606060; --input-bg: #FFFFFF;
+  --amber: #F59E0B; --amber-text: #B45309; --ok: #15803D; --bad: #B91C1C; --warn: #B45309;
+  --pill: #0F0F0F; --pill-text: #FFFFFF; --side: #FFFFFF;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0F0F0F; --card: #1A1A1A; --soft: #272727; --soft2: #272727; --line: #272727; --input-line: #303030;
+  --ink: #F1F1F1; --head: #F1F1F1; --mute: #AAAAAA; --input-bg: #121212;
+  --amber-text: #F59E0B; --ok: #3FB950; --bad: #F87171; --warn: #F59E0B; --ice: #172554;
+  --pill: #F1F1F1; --pill-text: #0F0F0F; --side: #0F0F0F;
+}
+body { font-family: 'Inter', 'IBM Plex Sans', Arial, sans-serif; background: var(--bg); color: var(--ink); }
+h1 { font-size: 32px; font-weight: 700; letter-spacing: -.02em; }
+h2 { font-size: 17px; font-weight: 600; }
+.sub, .note { color: var(--mute); }
+a { color: var(--blue); }
+
+/* Surfaces: soft cards, no borders, no shadows */
+.panel { background: var(--card); border: 0; border-radius: 12px; }
+[data-theme="dark"] .pay-card, [data-theme="dark"] .next-card, [data-theme="dark"] .room,
+[data-theme="dark"] .hero, [data-theme="dark"] .auth-side { border: 0; }
+.pay-card, .next-card, .room { background: var(--card); color: var(--ink); border-radius: 12px; }
+.pay-card .note, .next-card .note, .room .note, .pay-row span { color: var(--mute); }
+.pay-amount, .next-when, .timer, .pay-row b, .pay-card ol b, .next-card b { color: var(--head); }
+.pay-row { border-top: 1px solid var(--line); }
+.copy { border: 0; background: var(--soft); color: var(--ink); border-radius: 6px; }
+.room-link { color: var(--blue); }
+.tag.dark { background: var(--soft); color: var(--ink); border: 0; }
+.timer { font-family: 'JetBrains Mono', 'IBM Plex Mono', monospace; }
+.timer.over { color: var(--amber-text); }
+
+/* Buttons: pills */
+.btn { border-radius: 20px; padding: 10px 18px; font-weight: 600; background: var(--blue); }
+.btn.sm { border-radius: 16px; padding: 7px 14px; }
+.btn.line { background: var(--soft); color: var(--ink); border: 0; }
+.btn.line:hover { background: var(--line); }
+.btn.dark-pill, .btn.ink { background: var(--pill); color: var(--pill-text); }
+.btn.amber { background: var(--amber); color: #0F0F0F; }
+.btn.amber:hover { background: #D97706; }
+.btn.okb { background: var(--ok); color: #fff; }
+.btn.badb { background: var(--soft); color: var(--bad); border: 0; }
+.btn.badb:hover { background: var(--line); }
+
+/* Inputs */
+input, select, textarea { background: var(--input-bg); border: 1px solid var(--input-line); border-radius: 10px; color: var(--ink); }
+input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shadow: none; }
+label { color: var(--mute); font-weight: 500; }
+
+/* Status: plain coloured text with a dot, no tinted boxes */
+.badge { background: none !important; border: 0 !important; padding: 0; font-weight: 500; font-size: 13px; white-space: nowrap; }
+.badge::before { content: "● "; font-size: 10px; vertical-align: 1px; }
+.b-ok { color: var(--ok); } .b-chk { color: var(--blue); } .b-pay { color: var(--amber-text); }
+.b-x { color: var(--bad); } .b-done { color: var(--mute); }
+[data-theme="dark"] .b-chk { color: #60A5FA; }
+.stars { color: var(--amber-text); }
+.star-pick button.on { color: var(--amber); }
+
+/* Chips: course tags, tabs */
+.tag { background: var(--soft); border: 0; border-radius: 6px; padding: 2px 8px; color: var(--ink); }
+.tabs { border-bottom: 0; gap: 8px; flex-wrap: wrap; }
+.tabs button { background: var(--soft); color: var(--ink); border: 0; border-radius: 8px; padding: 8px 14px; margin: 0; }
+.tabs button.on { background: var(--pill); color: var(--pill-text); }
+.tabs .count { color: inherit; opacity: .7; }
+
+/* Tables: quiet */
+table { font-size: 14px; }
+th { background: transparent; color: var(--mute); border-bottom: 1px solid var(--line); font-weight: 500; }
+td { border-bottom: 1px solid var(--line); }
+
+/* Stats: separate soft cards */
+.stats { border: 0; background: none; gap: 12px; }
+.stats div { background: var(--card); border: 0 !important; border-radius: 12px; padding: 16px 18px; }
+.stats b { font-size: 24px; color: var(--head); }
+
+/* Misc pieces */
+.pill { background: var(--soft); } .pill.hot { background: var(--blue); }
+.todo-item:hover { border-color: transparent; background: var(--soft); }
+.session-card.open { border-color: transparent; }
+.session-row:hover, .chat-item:hover { background: var(--soft); }
+.date-chip { border: 0; background: var(--soft); }
+.chat-item.on, [data-theme="dark"] .chat-item.on { background: var(--soft); }
+.chat-body { background: transparent; }
+.bubble { background: var(--soft); border: 0; border-radius: 16px; }
+.bubble.mine { background: var(--blue); color: #fff; }
+.notice { border-left: 0; border-radius: 12px; }
+.av { border-radius: 50%; background: #3F3F3F; color: #fff; }
+:root:not([data-theme="dark"]) .av { background: #E5E5E5; color: #0F0F0F; }
+img.av { background: none; }
+.tour-card { border: 0; border-radius: 14px; }
+
+/* ---------- Layout with a side menu (logged in) ---------- */
+.shell { display: flex; min-height: 100vh; }
+.shell > .page { flex: 1; min-width: 0; }
+.shell .wrap { max-width: 1000px; padding: 0 40px; margin: 0; }
+.shell main { padding: 40px 0 64px; }
+aside.side { width: 240px; flex: none; position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--side);
+  padding: 18px 12px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--line); }
+[data-theme="dark"] aside.side { border-right-color: transparent; }
+.side .brand { padding: 4px 10px 18px; }
+.side-link { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 8px; color: var(--mute); font-size: 14px; text-decoration: none; }
+.side-link:hover { background: var(--soft); color: var(--ink); text-decoration: none; }
+.side-link.active { background: var(--soft); color: var(--ink); font-weight: 600; }
+.side-link svg { flex: none; }
+.side-link .nav-badge { margin-left: auto; }
+.side hr { border: 0; border-top: 1px solid var(--line); margin: 10px 4px; }
+.side-foot { margin-top: auto; display: grid; gap: 8px; padding: 12px 4px 0; border-top: 1px solid var(--line); }
+.side-user { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink); padding: 0 8px; }
+.side-user span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-actions { display: flex; gap: 6px; padding: 0 4px; }
+.side-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; border: 0; border-radius: 8px; background: var(--soft); color: var(--ink); font-size: 13px; }
+.side-btn:hover { background: var(--line); }
+.side-btn.icon { flex: none; width: 36px; }
+.side .brand-logo { height: 50px; }
+.brand-logo .lg-ink { fill: var(--logo-ink, #fff); }
+:root:not([data-theme="dark"]) .side, :root:not([data-theme="dark"]) .mobile-bar { --logo-ink: #0F0F0F; }
+.mobile-bar { display: none; }
+
+/* Top bar (logged out) keeps the black header */
+header.nav { background: #0F0F0F; }
+
+@media (max-width: 820px) {
+  .shell { display: block; }
+  aside.side { display: none; position: fixed; inset: 60px 0 0 0; width: auto; height: auto; z-index: 20; border-right: 0; padding: 12px 16px 20px; }
+  aside.side.open { display: flex; }
+  .side .brand { display: none; }
+  .mobile-bar { display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 16px; background: var(--side); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 21; }
+  .mobile-bar .brand-logo { height: 44px; }
+  .mobile-bar .menu-btn { display: grid; border-color: var(--line); color: var(--ink); }
+  .shell .wrap { padding: 0 18px; }
+  .shell main { padding: 24px 0 48px; }
+}
+.btn { white-space: nowrap; }
+
+/* Side menu: close to icons only (desktop) */
+.side-top { display: flex; align-items: center; gap: 8px; padding: 0 0 14px 4px; }
+.side-top .brand { padding: 0; }
+aside.side { transition: width .15s; }
+aside.side.mini { width: 72px; }
+aside.side.mini .brand, aside.side.mini .side-label, aside.side.mini .nav-badge { display: none; }
+aside.side.mini .side-link { justify-content: center; padding: 10px 0; position: relative; }
+aside.side.mini .side-link .side-label + .nav-badge, aside.side.mini .side-link:has(.nav-badge)::after { content: ""; position: absolute; top: 7px; right: 14px; width: 8px; height: 8px; border-radius: 4px; background: var(--blue); }
+aside.side.mini .side-top { justify-content: center; padding-left: 0; }
+aside.side.mini .side-user { justify-content: center; padding: 0; }
+aside.side.mini .side-actions { flex-direction: column; align-items: center; }
+aside.side.mini .side-btn { flex: none; width: 36px; }
+@media (prefers-reduced-motion: reduce) { aside.side { transition: none; } }
+@media (max-width: 820px) {
+  .collapse-btn { display: none; }
+  aside.side.mini { width: auto; }
+  aside.side.mini .side-label { display: inline; }
+  aside.side.mini .side-link { justify-content: flex-start; padding: 10px 12px; }
+}
+/* Put the ☰ button on the right of the logo */
+.side-top .collapse-btn { order: 2; margin-left: auto; }
+aside.side.mini .side-top .collapse-btn { margin-left: 0; }
+/* Smaller logo */
+.side .brand-logo { height: 38px; }
+.mobile-bar .brand-logo { height: 36px; }
+header.nav .brand-logo { height: 42px; }

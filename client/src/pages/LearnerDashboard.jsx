@@ -70,7 +70,7 @@ export default function LearnerDashboard() {
                     <td>{b.tutor?.name}</td>
                     <td><Badge status={b.status} /></td>
                     <td className="num">
-                      {b.status === 'pending_payment' && <Link to={`/pay/${b._id}`} className="btn sm">Pay now</Link>}
+                      {b.status === 'pending_payment' && <Link to={`/pay/${b._id}`} className="btn sm amber">Pay now</Link>}
                       {b.status === 'confirmed' && <Link to={`/room/${b._id}`} className="btn sm line">Room</Link>}
                     </td>
                   </tr>
@@ -88,7 +88,7 @@ export default function LearnerDashboard() {
                 <p className="next-when">{when(next.scheduledAt)}</p>
                 <p><span className="tag dark">{next.course}</span> with <b>{next.tutor?.name}</b></p>
                 <p className="note" style={{ marginTop: 6 }}>{next.sessionMinutes} minutes</p>
-                <Link to={`/room/${next._id}`} className="btn sm" style={{ marginTop: 12 }}>Open session room</Link>
+                <Link to={`/room/${next._id}`} className="btn sm ink" style={{ marginTop: 12 }}>Open session room</Link>
               </>
             ) : <p style={{ marginTop: 6 }}>No confirmed session yet.</p>}
           </div>

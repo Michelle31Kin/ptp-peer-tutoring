@@ -2,6 +2,8 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import NavBar from './components/NavBar.jsx';
 import Tutorial from './components/Tutorial.jsx';
+import SideNav from './components/SideNav.jsx';
+import { useAuth } from './auth/AuthContext.jsx';
 import RequireRole from './components/RequireRole.jsx';
 import Login from './pages/Login.jsx';
 import Home from './pages/Home.jsx';
@@ -31,10 +33,8 @@ const AdminBookings = lazy(() => import('./pages/AdminBookings.jsx'));
 const AdminUsers = lazy(() => import('./pages/AdminUsers.jsx'));
 
 export default function App() {
-  return (
-    <>
-      <NavBar />
-      <Tutorial />
+  const { user } = useAuth();
+  const pages = (
       <Suspense fallback={<main><div className="wrap"><p className="sub">Loading…</p></div></main>}>
       <Routes>
         <Route path="/" element={<Home />} />
@@ -63,6 +63,24 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
       </Suspense>
+  );
+
+  // Logged in: side menu + page. Logged out: the black top bar.
+  if (user) {
+    return (
+      <div className="shell">
+        <SideNav />
+        <div className="page">
+          <Tutorial />
+          {pages}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <>
+      <NavBar />
+      {pages}
     </>
   );
 }
