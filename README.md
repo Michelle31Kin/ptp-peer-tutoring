@@ -202,3 +202,4 @@ Never commit `.env` files, passwords or the database link.
 | Michelle Nana Abena Asantewaa Sarfo | Team lead, backend, testing, fronrend, documentation |
 | Joel Mintah | UI/UX |
 | Michael | Documentation |
+| Jesse Tetteh-Quarshie | Backend |
