@@ -4,6 +4,7 @@ import TutorProfile from '../models/TutorProfile.js';
 import User from '../models/User.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { round2 } from '../config/payouts.js';
+import { freshSessions } from '../config/sessions.js';
 
 const router = Router();
 router.use(requireAuth); // every booking route needs a login
@@ -84,7 +85,7 @@ router.post('/', requireRole('learner'), async (req, res) => {
 });
 
 // GET /api/bookings/mine  - my bookings (as learner or as tutor)
-router.get('/mine', async (req, res) => {
+router.get('/mine', freshSessions, async (req, res) => {
   const field = req.user.role === 'tutor' ? 'tutor' : 'learner';
   const bookings = await Booking.find({ [field]: req.user._id })
     .populate('learner', 'name phone photo')
@@ -141,7 +142,7 @@ router.patch('/:id/cancel', async (req, res) => {
 
   const mine = [String(booking.learner), String(booking.tutor)].includes(String(req.user._id));
   if (!mine) return res.status(403).json({ message: 'Not your booking.' });
-  if (['completed', 'cancelled'].includes(booking.status) || booking.startedAt) {
+  if (booking.isExtra || ['completed', 'cancelled'].includes(booking.status) || booking.startedAt || new Date(booking.scheduledAt) <= new Date()) {
     return res.status(400).json({ message: 'This booking can no longer be cancelled.' });
   }
 

@@ -5,6 +5,7 @@ import TutorProfile from '../models/TutorProfile.js';
 import Message from '../models/Message.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { payoutFor, sessionValue, RULES } from '../config/payouts.js';
+import { freshSessions } from '../config/sessions.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -12,7 +13,7 @@ router.use(requireAuth);
 const unpaid = (filter = {}) => Booking.find({ status: 'completed', payout: null, ...filter });
 
 // GET /api/payouts/mine  - tutor: what PTP owes me and what I've been paid
-router.get('/mine', requireRole('tutor'), async (req, res) => {
+router.get('/mine', requireRole('tutor'), freshSessions, async (req, res) => {
   const [profile, bookings, history] = await Promise.all([
     TutorProfile.findOne({ user: req.user._id }),
     unpaid({ tutor: req.user._id }).populate('learner', 'name').sort({ scheduledAt: -1 }),
@@ -35,7 +36,7 @@ router.get('/latest', requireRole('tutor'), async (req, res) => {
 });
 
 // GET /api/payouts/summary  - admin: what PTP owes each tutor right now
-router.get('/summary', requireRole('admin'), async (req, res) => {
+router.get('/summary', requireRole('admin'), freshSessions, async (req, res) => {
   const bookings = await unpaid().populate('tutor', 'name phone photo');
   const groups = new Map();
   for (const b of bookings) {

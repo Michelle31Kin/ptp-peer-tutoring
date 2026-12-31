@@ -3,6 +3,7 @@ import Review from '../models/Review.js';
 import Booking from '../models/Booking.js';
 import TutorProfile from '../models/TutorProfile.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
+import { freshSessions } from '../config/sessions.js';
 
 const router = Router();
 
@@ -45,7 +46,7 @@ router.post('/', requireAuth, requireRole('learner'), async (req, res) => {
 });
 
 // GET /api/reviews/can/:tutorProfileId  - learner: completed sessions with this tutor not reviewed yet
-router.get('/can/:tutorProfileId', requireAuth, requireRole('learner'), async (req, res) => {
+router.get('/can/:tutorProfileId', requireAuth, requireRole('learner'), freshSessions, async (req, res) => {
   const done = await Booking.find({ learner: req.user._id, tutorProfile: req.params.tutorProfileId, status: 'completed' })
     .select('course scheduledAt').sort({ scheduledAt: -1 });
   const reviewed = new Set((await Review.find({ booking: { $in: done.map((b) => b._id) } }).select('booking')).map((r) => String(r.booking)));

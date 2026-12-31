@@ -5,12 +5,13 @@ import TutorProfile from '../models/TutorProfile.js';
 import Message from '../models/Message.js';
 import mongoose from 'mongoose';
 import { requireAuth, requireRole } from '../middleware/auth.js';
+import { freshSessions } from '../config/sessions.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('admin'));
 
 // GET /api/admin/bookings?status=confirmed  - every booking
-router.get('/bookings', async (req, res) => {
+router.get('/bookings', freshSessions, async (req, res) => {
   const filter = req.query.status ? { status: req.query.status } : {};
   const bookings = await Booking.find(filter)
     .populate('learner', 'name phone')

@@ -96,7 +96,7 @@ export default function MyBookings() {
               <button type="button" className="session-row" aria-expanded={open} onClick={() => setOpenId(open ? '' : b._id)}>
                 <span className="date-chip"><b>{dayNum(b.scheduledAt)}</b><span>{month(b.scheduledAt)}</span></span>
                 <span className="session-main">
-                  <span className="session-title">{b.tutor?.name} <span className="tag">{b.course}</span></span>
+                  <span className="session-title">{b.tutor?.name} <span className="tag">{b.course}</span>{b.isExtra && <span className="tag extra">Extra time</span>}</span>
                   <span className="session-meta"><span className="note">{time(b.scheduledAt)}</span><Badge status={b.status} /></span>
                 </span>
                 <svg className="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
@@ -118,7 +118,7 @@ export default function MyBookings() {
                     {b.status === 'completed' && <Link to={`/rate/${b._id}`} className="btn sm line">Rate</Link>}
                     <Link to={`/messages?with=${b.tutor?._id}`} className="btn sm line">Message</Link>
                     <span style={{ flex: 1 }} />
-                    {['pending_payment', 'awaiting_confirmation', 'confirmed'].includes(b.status) && (
+                    {!b.isExtra && new Date(b.scheduledAt) > new Date() && ['pending_payment', 'awaiting_confirmation', 'confirmed'].includes(b.status) && (
                       <button className="btn sm badb" onClick={() => cancel(b)}>Cancel</button>
                     )}
                   </div>
