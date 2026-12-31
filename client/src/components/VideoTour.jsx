@@ -335,6 +335,27 @@ const T = [
 
 export const TOURS = { learner: L, tutor: T };
 
+// Voice-over: the browser reads each caption aloud (built into Chrome, Edge, Safari, phones; no files to download).
+const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
+function pickVoice() {
+  const vs = synth?.getVoices() || [];
+  const en = vs.filter((v) => /^en/i.test(v.lang));
+  return en.find((v) => /en-GH|en-NG|en-ZA/i.test(v.lang))
+    || en.find((v) => /natural|online/i.test(v.name) && /en-GB|en-US/i.test(v.lang))
+    || en.find((v) => /female|samantha|libby|sonia|aria|jenny|google uk english female/i.test(v.name))
+    || en.find((v) => /en-GB/i.test(v.lang)) || en[0] || null;
+}
+function say(text) {
+  if (!synth) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const v = pickVoice();
+  if (v) u.voice = v;
+  u.rate = 1.12;
+  u.pitch = 1;
+  synth.speak(u);
+}
+
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 export default function VideoTour({ role, name, onClose, onDone, firstTime = false }) {
@@ -345,6 +366,7 @@ export default function VideoTour({ role, name, onClose, onDone, firstTime = fal
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(!reduce);
   const [scale, setScale] = useState(1);
+  const [voice, setVoice] = useState(() => { try { return localStorage.getItem('ptp_tour_voice') !== 'off'; } catch { return true; } });
   const [watched, setWatched] = useState(0); // furthest point reached (first-timers can't jump past it)
   const box = useRef(null);
   const dialog = useRef(null);
@@ -381,6 +403,20 @@ export default function VideoTour({ role, name, onClose, onDone, firstTime = fal
   const scene = scenes[i];
   const t = Math.min(time - starts[i], scene.len - 0.001);
   const ended = time >= total;
+
+  // Read the caption aloud when a new chapter starts, or when play resumes.
+  useEffect(() => {
+    if (!synth) return;
+    if (!voice || !playing || ended) { synth.cancel(); return; }
+    say(scene.caption);
+  }, [i, playing, voice, ended]);
+  useEffect(() => () => synth?.cancel(), []); // stop talking when the tutorial closes
+  useEffect(() => { synth?.getVoices(); }, []); // some browsers load voices late
+  const toggleVoice = () => {
+    const next = !voice;
+    setVoice(next);
+    try { localStorage.setItem('ptp_tour_voice', next ? 'on' : 'off'); } catch { /* ignore */ }
+  };
   useEffect(() => { setWatched((w) => Math.max(w, time)); }, [time]);
   const limit = firstTime ? watched : total;
   const seek = (s) => { setTime(Math.max(0, Math.min(limit, s))); };
@@ -424,6 +460,7 @@ export default function VideoTour({ role, name, onClose, onDone, firstTime = fal
             {ended ? '↺' : playing ? '❚❚' : '▶'}
           </button>
           <span className="note">{clock(time / SPEED)} / {clock(total / SPEED)} · {scene.title}</span>
+          {synth && <button type="button" className="vt-voice" onClick={toggleVoice} aria-pressed={voice} aria-label={voice ? 'Turn voice off' : 'Turn voice on'} title={voice ? 'Voice on' : 'Voice off'}>{voice ? '🔊' : '🔇'}</button>}
           <span style={{ flex: 1 }} />
           <select aria-label="Jump to chapter" value={i} onChange={(e) => { seek(starts[Number(e.target.value)]); }}>
             {scenes.map((s, k) => <option key={k} value={k} disabled={starts[k] > limit}>{k + 1}. {s.title}</option>)}
