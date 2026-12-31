@@ -871,3 +871,9 @@ select::-ms-expand { display: none; }
 .vt-progress { width: 70%; height: 4px; background: #262626; border-radius: 2px; overflow: hidden; margin-top: 6px; }
 .vt-progress span { display: block; height: 100%; background: #2563EB; }
 .tag.extra { margin-left: 4px; color: var(--amber); }
+
+/* Session alerts banner */
+.notify-banner { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; margin: 0 0 14px; }
+.notify-banner > span { font-size: 20px; line-height: 1.2; }
+.notify-banner .grow { flex: 1; min-width: 0; }
+.notify-banner .note { margin-top: 2px; }

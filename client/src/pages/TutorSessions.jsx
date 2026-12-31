@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
+import NotifyCard from '../components/NotifyCard.jsx';
 import Avatar from '../components/Avatar.jsx';
 import { Badge } from './MyBookings.jsx';
 import { ghs } from './tutorShared.js';
@@ -50,6 +51,9 @@ export default function TutorSessions() {
   return (
     <main><div className="wrap">
       <div className="head"><div><h1>My sessions</h1><p className="sub">Tap a session to see its details.</p></div></div>
+
+      <NotifyCard compact />
+
 
       <div className="tabs" role="tablist">
         {TABS.map(([key, label, f]) => (

@@ -15,6 +15,7 @@ import messageRoutes from './routes/messages.js';
 import sessionRoutes from './routes/sessions.js';
 import payoutRoutes from './routes/payouts.js';
 import complaintRoutes from './routes/complaints.js';
+import pushRoutes from './routes/push.js';
 
 const app = express();
 
@@ -45,5 +46,6 @@ app.use('/api/messages', messageRoutes);
 app.use('/api/sessions', sessionRoutes);
 app.use('/api/payouts', payoutRoutes);
 app.use('/api/complaints', complaintRoutes);
+app.use('/api/push', pushRoutes);
 
 export default app;

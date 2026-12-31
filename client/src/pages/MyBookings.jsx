@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
+import NotifyCard from '../components/NotifyCard.jsx';
 import Avatar from '../components/Avatar.jsx';
 
 const ghs = (n) => 'GHS ' + Number(n || 0).toFixed(2);
@@ -72,6 +73,8 @@ export default function MyBookings() {
       </div>
 
       {paidByCredit && <p className="ok-msg" role="status" style={{ fontSize: 15, margin: '0 0 14px' }}>✓ Paid with your PTP credit. Your session is confirmed.</p>}
+
+      <NotifyCard compact />
 
       <div className="tabs" role="tablist">
         {TABS.map(([key, label, fn]) => (
