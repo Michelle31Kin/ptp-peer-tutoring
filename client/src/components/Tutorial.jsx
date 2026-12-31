@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
+import { api } from '../api.js';
 import VideoTour from './VideoTour.jsx';
 
 // Short welcome tour, shown once per account after the first log in.
@@ -27,10 +28,9 @@ const STEPS = {
 };
 const START = { learner: ['/tutors', 'Find a tutor'], tutor: ['/tutor/profile', 'Set up my profile'], admin: ['/admin', 'Go to overview'] };
 
-const key = (user) => `ptp_tour_${user?.id || user?._id}`;
 
 export default function Tutorial() {
-  const { user } = useAuth();
+  const { user, setUser } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
@@ -40,8 +40,8 @@ export default function Tutorial() {
 
   useEffect(() => {
     if (!user) return setOpen(false);
-    const seen = (() => { try { return localStorage.getItem(key(user)); } catch { return '1'; } })();
-    if (!seen) { setStep(0); setFirstTime(true); setOpen(true); }
+    // Shows by itself only for brand-new accounts (the server remembers, so it won't show again on another browser or phone).
+    if (user.tourPending) { setStep(0); setFirstTime(true); setOpen(true); }
     const again = () => { setStep(0); setFirstTime(false); setOpen(true); };
     window.addEventListener('ptp:tour', again);
     return () => window.removeEventListener('ptp:tour', again);
@@ -56,7 +56,10 @@ export default function Tutorial() {
   }, [open]);
 
   function finish(go) {
-    try { localStorage.setItem(key(user), '1'); } catch { /* private mode: show again next time */ }
+    if (user.tourPending) {
+      api('/account/tour-done', { method: 'PATCH' }).catch(() => {});
+      setUser?.({ ...user, tourPending: false });
+    }
     setOpen(false);
     if (go) navigate(go);
   }
