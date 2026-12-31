@@ -12,6 +12,10 @@ const bookingSchema = new mongoose.Schema(
     creditUsed: { type: Number, default: 0 }, // PTP credit taken off the price
     amountDue: { type: Number }, // what the learner sends by MoMo (amount - creditUsed)
     note: { type: String, maxlength: 500 },
+    mode: { type: String, enum: ['online', 'campus'], default: 'online' }, // how they meet
+    meetPlace: { type: String, trim: true, maxlength: 100 }, // campus spot, copied from the tutor
+    cancelledBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    cancelledAt: Date,
     status: {
       type: String,
       enum: ['pending_payment', 'awaiting_confirmation', 'confirmed', 'completed', 'cancelled'],
@@ -39,6 +43,7 @@ const bookingSchema = new mongoose.Schema(
 bookingSchema.index({ learner: 1, scheduledAt: -1 });
 bookingSchema.index({ tutor: 1, scheduledAt: -1 });
 bookingSchema.index({ status: 1, scheduledAt: -1 });
+bookingSchema.index({ cancelledBy: 1, cancelledAt: -1 });
 bookingSchema.index({ tutor: 1, status: 1, payout: 1 });
 bookingSchema.index({ 'momo.transactionId': 1 }, { sparse: true });
 

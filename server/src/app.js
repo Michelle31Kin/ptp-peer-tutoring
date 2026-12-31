@@ -14,6 +14,7 @@ import accountRoutes from './routes/account.js';
 import messageRoutes from './routes/messages.js';
 import sessionRoutes from './routes/sessions.js';
 import payoutRoutes from './routes/payouts.js';
+import complaintRoutes from './routes/complaints.js';
 
 const app = express();
 
@@ -43,5 +44,6 @@ app.use('/api/account', accountRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/sessions', sessionRoutes);
 app.use('/api/payouts', payoutRoutes);
+app.use('/api/complaints', complaintRoutes);
 
 export default app;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
+import VideoTour from './VideoTour.jsx';
 
 // Short welcome tour, shown once per account after the first log in.
 // Settings has a button to show it again.
@@ -33,14 +34,15 @@ export default function Tutorial() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
+  const [firstTime, setFirstTime] = useState(false);
   const card = useRef(null);
   const steps = STEPS[user?.role] || [];
 
   useEffect(() => {
     if (!user) return setOpen(false);
     const seen = (() => { try { return localStorage.getItem(key(user)); } catch { return '1'; } })();
-    if (!seen) { setStep(0); setOpen(true); }
-    const again = () => { setStep(0); setOpen(true); };
+    if (!seen) { setStep(0); setFirstTime(true); setOpen(true); }
+    const again = () => { setStep(0); setFirstTime(false); setOpen(true); };
     window.addEventListener('ptp:tour', again);
     return () => window.removeEventListener('ptp:tour', again);
   }, [user]);
@@ -60,6 +62,10 @@ export default function Tutorial() {
   }
 
   if (!open || !steps.length) return null;
+  // Learners and tutors get the video-style walkthrough; the admin keeps the short cards.
+  if (user.role === 'learner' || user.role === 'tutor') {
+    return <VideoTour firstTime={firstTime} role={user.role} name={user.name?.split(' ')[0]} onClose={() => finish()} onDone={() => finish(START[user.role][0])} />;
+  }
   const [title, text] = steps[step];
   const last = step === steps.length - 1;
 

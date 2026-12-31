@@ -66,15 +66,21 @@ export default function SessionRoom() {
 
       <div className="two">
         <section className="room">
-          <p className="note">Meeting link</p>
-          <a className="mono room-link" href={s.meetingLink} target="_blank" rel="noreferrer">{s.meetingLink.replace('https://', '')}</a>
+          {s.mode === 'campus' ? <>
+            <p className="note">Meet in person</p>
+            <p className="room-link"><b>📍 {s.meetPlace || 'On campus'}</b></p>
+            <p className="note" style={{ marginTop: 4 }}>Start the timer when you meet. Use chat if you can't find each other.</p>
+          </> : <>
+            <p className="note">Meeting link</p>
+            <a className="mono room-link" href={s.meetingLink} target="_blank" rel="noreferrer">{s.meetingLink.replace('https://', '')}</a>
+          </>}
           <p className="note" style={{ marginTop: 18 }}>{s.endedAt ? 'Session ended' : running ? (over ? 'Over the booked time' : 'In session') : 'Not started'}</p>
           <p className={`timer ${over ? 'over' : ''}`}>{clock(elapsed)}</p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {s.status === 'confirmed' && !s.startedAt && <button className="btn" disabled={busy} onClick={() => act('start')}>Start session</button>}
             {running && <button className="btn" disabled={busy} onClick={() => act('end')}>End session</button>}
-            {!s.endedAt && <a className="btn ghost-light" href={s.meetingLink} target="_blank" rel="noreferrer">Join video call</a>}
-            <Link className="btn ghost-light" to={`/messages?with=${isLearner ? s.tutor?._id : s.learner?._id}`}>Open chat</Link>
+            {!s.endedAt && s.mode !== 'campus' && <a className="btn line" href={s.meetingLink} target="_blank" rel="noreferrer">Join video call</a>}
+            <Link className="btn line" to={`/messages?with=${isLearner ? s.tutor?._id : s.learner?._id}`}>Open chat</Link>
           </div>
           {error && <p className="err" role="alert">{error}</p>}
         </section>

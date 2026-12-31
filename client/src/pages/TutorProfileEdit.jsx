@@ -28,6 +28,8 @@ export default function TutorProfileEdit() {
           sessionMinutes: p?.sessionMinutes ?? 60,
           availability: p?.availability || '',
           momoNetwork: p?.momoNetwork || 'MTN MoMo',
+          meetModes: p?.meetModes?.length ? p.meetModes : ['online'],
+          campusSpot: p?.campusSpot || '',
           courses: p?.courses?.length ? p.courses.map((c) => ({ code: c.code, title: c.title || '', grade: c.grade || 'A' })) : [{ ...blankCourse }],
         });
         setTranscript(p?.transcript || null);
@@ -43,6 +45,10 @@ export default function TutorProfileEdit() {
     const courses = form.courses.map((c, j) => (j === i ? { ...c, [key]: e.target.value } : c));
     setForm({ ...form, courses });
   };
+  const toggleMode = (m) => {
+    const has = form.meetModes.includes(m);
+    setForm({ ...form, meetModes: has ? form.meetModes.filter((x) => x !== m) : [...form.meetModes, m] });
+  };
   const addCourse = () => setForm({ ...form, courses: [...form.courses, { ...blankCourse }] });
   const removeCourse = (i) => setForm({ ...form, courses: form.courses.filter((_, j) => j !== i) });
 
@@ -55,6 +61,8 @@ export default function TutorProfileEdit() {
     if (!courses.length) return setMsg({ text: 'Add at least one course you can teach.', bad: true });
     if (!price || price < 1) return setMsg({ text: 'Set your price per session in GHS.', bad: true });
     if (!minutes || minutes < 15 || minutes > 240) return setMsg({ text: 'Session length must be between 15 and 240 minutes.', bad: true });
+    if (!form.meetModes.length) return setMsg({ text: 'Choose online, on campus, or both.', bad: true });
+    if (form.meetModes.includes('campus') && !form.campusSpot.trim()) return setMsg({ text: 'Say where on campus you meet learners.', bad: true });
     setBusy('save');
     try {
       await api('/tutors/me', {
@@ -128,6 +136,15 @@ export default function TutorProfileEdit() {
           </div>
           <label htmlFor="avail">When you're usually free</label>
           <input id="avail" placeholder="e.g. Mon, Wed 16:00–19:00" value={form.availability} onChange={set('availability')} />
+          <label>How you meet learners</label>
+          <div className="mode-checks">
+            <label className="check"><input type="checkbox" checked={form.meetModes.includes('online')} onChange={() => toggleMode('online')} /> 💻 Online (video call)</label>
+            <label className="check"><input type="checkbox" checked={form.meetModes.includes('campus')} onChange={() => toggleMode('campus')} /> 📍 On campus, in person</label>
+          </div>
+          {form.meetModes.includes('campus') && <>
+            <label htmlFor="spot">Where on campus?</label>
+            <input id="spot" maxLength={100} placeholder="e.g. Balme Library, ground floor" value={form.campusSpot} onChange={set('campusSpot')} />
+          </>}
           <label htmlFor="net">MoMo network PTP pays you on</label>
           <select id="net" value={form.momoNetwork} onChange={set('momoNetwork')}>
             {NETWORKS.map((n) => <option key={n}>{n}</option>)}

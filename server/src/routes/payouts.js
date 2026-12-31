@@ -2,6 +2,7 @@ import { Router } from 'express';
 import Booking from '../models/Booking.js';
 import Payout from '../models/Payout.js';
 import TutorProfile from '../models/TutorProfile.js';
+import Message from '../models/Message.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { payoutFor, sessionValue, RULES } from '../config/payouts.js';
 
@@ -25,6 +26,12 @@ router.get('/mine', requireRole('tutor'), async (req, res) => {
     history,
     paidTotal: history.reduce((s, p) => s + (p.total || 0), 0),
   });
+});
+
+// GET /api/payouts/latest  - tutor: newest payout only (for the "you've been paid" alert)
+router.get('/latest', requireRole('tutor'), async (req, res) => {
+  const payout = await Payout.findOne({ tutor: req.user._id }).sort({ createdAt: -1 }).select('total sessions createdAt');
+  res.json({ payout });
 });
 
 // GET /api/payouts/summary  - admin: what PTP owes each tutor right now
@@ -62,6 +69,12 @@ router.post('/', requireRole('admin'), async (req, res) => {
     paidBy: req.user._id,
   });
   await Booking.updateMany({ _id: { $in: payout.bookings } }, { payout: payout._id });
+  // Tell the tutor in Messages too, so they have a record of it.
+  await Message.create({
+    from: req.user._id,
+    to: tutorId,
+    text: `PTP has paid you GHS ${payout.total.toFixed(2)} on ${payout.momoNetwork || 'MoMo'} for ${payout.sessions} session${payout.sessions === 1 ? '' : 's'}.${payout.transactionId ? ` Transaction ID: ${payout.transactionId}.` : ''}`,
+  });
   res.status(201).json({ payout });
 });
 

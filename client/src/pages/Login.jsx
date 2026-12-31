@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout.jsx';
 import { homeFor, useAuth } from '../auth/AuthContext.jsx';
+import { play } from '../components/Transitions.jsx';
 import PasswordInput from '../components/PasswordInput.jsx';
 
 export default function Login() {
@@ -21,7 +22,7 @@ export default function Login() {
     if (!email.trim() || !password) return setError('Enter your email and password.');
     setBusy(true);
     try {
-      const u = await login(email.trim().toLowerCase(), password);
+      const u = await login(email.trim().toLowerCase(), password, () => play('wipe'));
       navigate(from || homeFor(u), { replace: true });
     } catch (err) {
       setError(err.message);

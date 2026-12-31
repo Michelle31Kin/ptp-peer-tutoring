@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
+import { play, coinSound } from '../components/Transitions.jsx';
 
 const ghs = (n) => 'GHS ' + Number(n || 0).toFixed(2);
 const ref = (id) => 'PTP-' + String(id).slice(-6).toUpperCase();
@@ -13,7 +14,29 @@ export default function AdminPayments() {
 
   const load = () =>
     api('/admin/payments').then((d) => setList(d.bookings ?? [])).catch((err) => setError(err.message));
+  const [fresh, setFresh] = useState(0); // how many new payments came in while you were here
   useEffect(() => { load(); }, []);
+
+  // Check for new payments every 20 seconds (only while this tab is open and visible).
+  useEffect(() => {
+    let known = null;
+    const check = async () => {
+      if (document.hidden) return;
+      try {
+        const d = await api('/admin/payments');
+        const now = d.bookings ?? [];
+        if (known) {
+          const added = now.filter((b) => !known.has(b._id)).length;
+          if (added) { setFresh((n) => n + added); coinSound(); }
+        }
+        known = new Set(now.map((b) => b._id));
+        setList(now);
+      } catch { /* try again next time */ }
+    };
+    check();
+    const t = setInterval(check, 20000);
+    return () => clearInterval(t);
+  }, []);
 
   async function act(b, action) {
     const msg = action === 'confirm'
@@ -24,6 +47,10 @@ export default function AdminPayments() {
     setError('');
     try {
       await api(`/admin/payments/${b._id}/${action}`, { method: 'PATCH' });
+      if (action === 'confirm') {
+        const initials = (b.learner?.name || 'L').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+        await play('pay', { from: initials, to: 'PTP', amount: ghs(b.amountDue ?? b.amount), label: 'Payment confirmed', sound: true });
+      }
       await load();
     } catch (err) {
       setError(err.message);
@@ -40,6 +67,12 @@ export default function AdminPayments() {
           <p className="sub">Find each transaction ID in PTP's MoMo messages, check the amount, then confirm.</p>
         </div>
       </div>
+      {fresh > 0 && (
+        <p className="ok-msg new-pay" role="status">
+          {fresh} new payment{fresh === 1 ? '' : 's'} to confirm
+          <button type="button" className="tour-skip" onClick={() => setFresh(0)}>Dismiss</button>
+        </p>
+      )}
       {error && <p className="err" role="alert">{error}</p>}
 
       <div className="panel scroll">

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout.jsx';
 import { homeFor, useAuth } from '../auth/AuthContext.jsx';
+import { play } from '../components/Transitions.jsx';
 import PasswordInput from '../components/PasswordInput.jsx';
 
 const DOMAIN = '@st.ug.edu.gh';
@@ -26,7 +27,7 @@ export default function Signup() {
     if (form.password.length < 8) return setError('Password must be at least 8 characters.');
     setBusy(true);
     try {
-      const u = await register({ ...form, name: form.name.trim(), email, phone: form.phone.trim() });
+      const u = await register({ ...form, name: form.name.trim(), email, phone: form.phone.trim() }, () => play('cap'));
       navigate(homeFor(u), { replace: true });
     } catch (err) {
       setError(err.message);

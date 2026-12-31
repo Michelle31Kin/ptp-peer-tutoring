@@ -10,9 +10,26 @@ export const idleTooLong = () => {
   return last > 0 && Date.now() - last > IDLE_LIMIT_MS;
 };
 
-export const getToken = () => localStorage.getItem(TOKEN_KEY);
+// Each tab keeps its own login (sessionStorage), so logging in as someone else
+// in another tab no longer swaps the account under this one.
+// localStorage only remembers the last login, so a new tab opens logged in.
+export const getToken = () => {
+  let t = sessionStorage.getItem(TOKEN_KEY);
+  if (!t) {
+    t = localStorage.getItem(TOKEN_KEY);
+    if (t) sessionStorage.setItem(TOKEN_KEY, t);
+  }
+  return t;
+};
 export const setToken = (t) => {
-  if (t) { localStorage.setItem(TOKEN_KEY, t); touch(); } else localStorage.removeItem(TOKEN_KEY);
+  if (t) {
+    sessionStorage.setItem(TOKEN_KEY, t);
+    localStorage.setItem(TOKEN_KEY, t);
+    touch();
+  } else {
+    if (localStorage.getItem(TOKEN_KEY) === sessionStorage.getItem(TOKEN_KEY)) localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+  }
 };
 
 async function send(path, options) {

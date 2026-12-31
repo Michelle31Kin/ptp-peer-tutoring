@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { modesOf, MODE_LABEL } from './tutorShared.js';
 import { api } from '../api.js';
 import Avatar from '../components/Avatar.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
+import { play } from '../components/Transitions.jsx';
 
 const ghs = (n) => 'GHS ' + Number(n || 0).toFixed(2);
 const pad = (n) => String(n).padStart(2, '0');
@@ -14,7 +16,7 @@ export default function BookSession() {
   const { user, setUser } = useAuth();
   const [tutor, setTutor] = useState(null);
   const [loadError, setLoadError] = useState('');
-  const [form, setForm] = useState({ course: '', date: '', time: '16:00', note: '' });
+  const [form, setForm] = useState({ course: '', date: '', time: '16:00', note: '', mode: 'online' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -22,7 +24,7 @@ export default function BookSession() {
     api(`/tutors/${id}`)
       .then((d) => {
         setTutor(d.profile);
-        setForm((f) => ({ ...f, course: d.profile.courses?.[0]?.code || '' }));
+        setForm((f) => ({ ...f, course: d.profile.courses?.[0]?.code || '', mode: modesOf(d.profile)[0] }));
       })
       .catch((err) => setLoadError(err.message));
   }, [id]);
@@ -50,11 +52,13 @@ export default function BookSession() {
     try {
       const d = await api('/bookings', {
         method: 'POST',
-        body: { tutorProfileId: tutor._id, course: form.course, scheduledAt: scheduledAt.toISOString(), note: form.note.trim() },
+        body: { tutorProfileId: tutor._id, course: form.course, scheduledAt: scheduledAt.toISOString(), note: form.note.trim(), mode: form.mode },
       });
       const booking = d.booking ?? d;
       if (typeof d.credit === 'number') setUser({ ...user, credit: d.credit });
-      navigate(`/pay/${booking._id}`);
+      await play('ribbon');
+      // Fully covered by PTP credit: nothing to pay, so skip the payment page.
+      navigate(booking.status === 'confirmed' ? '/bookings?paid=credit' : `/pay/${booking._id}`);
     } catch (err) {
       setError(err.message);
       setBusy(false);
@@ -87,19 +91,29 @@ export default function BookSession() {
               <input id="time" type="time" value={form.time} onChange={set('time')} />
             </div>
           </div>
+          <label style={{ marginTop: 16 }}>How do you want to meet?</label>
+          <div className="mode-pick" role="radiogroup" aria-label="How do you want to meet?">
+            {modesOf(tutor).map((m) => (
+              <label key={m} className={'mode-opt' + (form.mode === m ? ' on' : '')}>
+                <input type="radio" name="mode" value={m} checked={form.mode === m} onChange={set('mode')} />
+                <span><b>{m === 'online' ? '💻' : '📍'} {MODE_LABEL[m]}</b>
+                  <span className="note">{m === 'online' ? 'Video call in the session room' : tutor.campusSpot || 'On campus'}</span></span>
+              </label>
+            ))}
+          </div>
           {tutor.availability && <p className="hint">{tutor.user?.name?.split(' ')[0]} is usually free: {tutor.availability}</p>}
 
           <label htmlFor="note">What do you need help with? <span className="note">(optional)</span></label>
           <textarea id="note" rows="4" maxLength={500} placeholder="e.g. Recursion, and questions 3–5 from the past paper" value={form.note} onChange={set('note')} />
 
           <p className="err" role="alert">{error}</p>
-          <button className="btn" disabled={busy}>{busy ? 'Booking…' : 'Book and go to payment'}</button>
+          <button className="btn" disabled={busy}>{busy ? 'Booking…' : (tutor.sessionPrice - creditUsed <= 0 ? 'Book, paid with your credit' : 'Book and go to payment')}</button>
         </form>
 
         <aside className="panel">
           <div className="pad profile-top">
             <Avatar user={tutor.user} size={44} />
-            <div><b>{tutor.user?.name}</b><p className="note">{tutor.sessionMinutes || 60}-minute session</p></div>
+            <div><b>{tutor.user?.name}</b><p className="note">{tutor.sessionMinutes || 60}-minute session · {form.mode === 'campus' ? `On campus, ${tutor.campusSpot || ''}` : 'Online'}</p></div>
           </div>
           <div className="pad">
             <div className="line-item"><span>Price per session</span><b>{ghs(tutor.sessionPrice)}</b></div>

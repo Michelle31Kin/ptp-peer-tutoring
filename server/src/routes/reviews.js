@@ -44,6 +44,14 @@ router.post('/', requireAuth, requireRole('learner'), async (req, res) => {
   res.status(201).json({ review });
 });
 
+// GET /api/reviews/can/:tutorProfileId  - learner: completed sessions with this tutor not reviewed yet
+router.get('/can/:tutorProfileId', requireAuth, requireRole('learner'), async (req, res) => {
+  const done = await Booking.find({ learner: req.user._id, tutorProfile: req.params.tutorProfileId, status: 'completed' })
+    .select('course scheduledAt').sort({ scheduledAt: -1 });
+  const reviewed = new Set((await Review.find({ booking: { $in: done.map((b) => b._id) } }).select('booking')).map((r) => String(r.booking)));
+  res.json({ bookings: done.filter((b) => !reviewed.has(String(b._id))) });
+});
+
 // GET /api/reviews/tutor/:tutorProfileId  - a tutor's reviews (public)
 router.get('/tutor/:tutorProfileId', async (req, res) => {
   const reviews = await Review.find({ tutorProfile: req.params.tutorProfileId })

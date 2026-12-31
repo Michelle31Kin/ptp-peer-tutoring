@@ -55,28 +55,19 @@ export default function LearnerDashboard() {
       <div className="two">
         <section>
           <div className="head sm"><h2>Upcoming</h2><Link to="/bookings">All bookings</Link></div>
-          <div className="panel scroll">
-            <table className="stack">
-              <thead><tr><th>When</th><th>Course</th><th>Tutor</th><th>Status</th><th></th></tr></thead>
-              <tbody>
-                {bookings === null && <tr><td colSpan="5" className="empty">Loading…</td></tr>}
-                {bookings && upcoming.length === 0 && (
-                  <tr><td colSpan="5" className="empty">No upcoming sessions. <Link to="/tutors">Find a tutor</Link></td></tr>
-                )}
-                {upcoming.slice(0, 5).map((b) => (
-                  <tr key={b._id}>
-                    <td>{when(b.scheduledAt)}</td>
-                    <td><span className="tag">{b.course}</span></td>
-                    <td>{b.tutor?.name}</td>
-                    <td><Badge status={b.status} /></td>
-                    <td className="num">
-                      {b.status === 'pending_payment' && <Link to={`/pay/${b._id}`} className="btn sm amber">Pay now</Link>}
-                      {b.status === 'confirmed' && <Link to={`/room/${b._id}`} className="btn sm line">Room</Link>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          {bookings === null && <p className="sub">Loading…</p>}
+          {bookings && upcoming.length === 0 && <div className="panel empty">No upcoming sessions. <Link to="/tutors">Find a tutor</Link></div>}
+          <div className="session-list">
+            {upcoming.slice(0, 5).map((b) => (
+              <Link key={b._id} to={b.status === 'pending_payment' ? `/pay/${b._id}` : b.status === 'confirmed' ? `/room/${b._id}` : '/bookings'} className="session-card panel session-row">
+                <span className="date-chip"><b>{new Date(b.scheduledAt).getDate()}</b><span>{new Date(b.scheduledAt).toLocaleDateString('en-GB', { month: 'short' })}</span></span>
+                <span className="session-main">
+                  <span className="session-title">{b.tutor?.name} <span className="tag">{b.course}</span></span>
+                  <span className="session-meta"><span className="note">{new Date(b.scheduledAt).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span><Badge status={b.status} /></span>
+                </span>
+                {b.status === 'pending_payment' ? <span className="btn sm amber">Pay</span> : <span className="chev" aria-hidden="true">›</span>}
+              </Link>
+            ))}
           </div>
         </section>
 

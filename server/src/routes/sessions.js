@@ -7,7 +7,9 @@ import { round2 } from '../config/payouts.js';
 const router = Router();
 router.use(requireAuth);
 
-const EARLY_START_MIN = 15; // can open the session 15 minutes before the booked time
+// Can start the session this many minutes before the booked time (15).
+// For testing only, SESSION_EARLY_START_MIN in .env can raise it. Remove it before going live.
+const EARLY_START_MIN = Number(process.env.SESSION_EARLY_START_MIN) || 15;
 
 async function findMine(req, res) {
   const booking = await Booking.findById(req.params.id)
@@ -29,6 +31,8 @@ async function findMine(req, res) {
 const view = (b) => ({
   ...b.toObject(),
   meetingLink: `https://meet.jit.si/PTPLearn-${b._id}`,
+  mode: b.mode || 'online',
+  meetPlace: b.meetPlace,
   ratePerMinute: round2(b.amount / b.sessionMinutes),
 });
 

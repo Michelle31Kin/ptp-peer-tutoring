@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import Avatar from '../components/Avatar.jsx';
@@ -108,7 +108,9 @@ export default function Messages() {
                   <input aria-label="Message" placeholder="Type a message" value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} />
                   <button className="btn" disabled={busy || !text.trim()}>Send</button>
                 </form>
-              ) : <p className="note pad">You can't message this person.</p>}
+              ) : thread.with?.role === 'admin' && user?.role === 'learner'
+                ? <p className="note pad">To reach PTP, <Link to="/complaints">file a complaint</Link>. PTP will reply there.</p>
+                : <p className="note pad">You can't message this person.</p>}
             </>
           )}
           {error && <p className="err pad" role="alert">{error}</p>}

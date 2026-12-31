@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import Avatar from './Avatar.jsx';
 import Logo from './Logo.jsx';
 import { currentTheme, setTheme } from '../theme.js';
+import { play } from './Transitions.jsx';
 
 const LINKS = {
   guest: [['/', 'Home'], ['/tutors', 'Find tutors']],
@@ -76,8 +77,8 @@ export default function NavBar() {
             </>
           ) : (
             <>
-              <Link to="/login" className="ghost">Log in</Link>
-              <Link to="/signup" className="solid">Sign up</Link>
+              <Link to="/login" className="ghost" onClick={async (e) => { if (location.pathname !== '/') return; e.preventDefault(); await play('toss'); navigate('/login'); }}>Log in</Link>
+              <Link to="/signup" className="solid" onClick={async (e) => { if (location.pathname !== '/') return; e.preventDefault(); await play('toss'); navigate('/signup'); }}>Sign up</Link>
             </>
           )}
         </div>
