@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import Avatar from '../components/Avatar.jsx';
+import { play } from '../components/Transitions.jsx';
 import { ghs, day } from './tutorShared.js';
 
 const pct = (x) => Math.round(x * 100) + '%';
@@ -25,6 +26,8 @@ export default function AdminPayouts() {
     setError('');
     try {
       await api('/payouts', { method: 'POST', body: { tutorId: r.tutor._id, transactionId: txn } });
+      const initials = r.tutor.name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+      await play('pay', { from: 'PTP', to: initials, amount: ghs(r.total), label: `Paid to ${r.tutor.name.split(' ')[0]}` });
       await load();
     } catch (err) {
       setError(err.message);

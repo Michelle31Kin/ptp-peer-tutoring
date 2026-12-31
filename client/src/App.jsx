@@ -31,6 +31,8 @@ const SessionRoom = lazy(() => import('./pages/SessionRoom.jsx'));
 const AdminPayouts = lazy(() => import('./pages/AdminPayouts.jsx'));
 const AdminBookings = lazy(() => import('./pages/AdminBookings.jsx'));
 const AdminUsers = lazy(() => import('./pages/AdminUsers.jsx'));
+const Complaints = lazy(() => import('./pages/Complaints.jsx'));
+const AdminComplaints = lazy(() => import('./pages/AdminComplaints.jsx'));
 
 export default function App() {
   const { user } = useAuth();
@@ -60,6 +62,8 @@ export default function App() {
         <Route path="/admin/payouts" element={<RequireRole role="admin"><AdminPayouts /></RequireRole>} />
         <Route path="/admin/bookings" element={<RequireRole role="admin"><AdminBookings /></RequireRole>} />
         <Route path="/admin/users" element={<RequireRole role="admin"><AdminUsers /></RequireRole>} />
+        <Route path="/complaints" element={<RequireRole><Complaints /></RequireRole>} />
+        <Route path="/admin/complaints" element={<RequireRole role="admin"><AdminComplaints /></RequireRole>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       </Suspense>

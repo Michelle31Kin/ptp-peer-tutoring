@@ -17,6 +17,9 @@ const tutorProfileSchema = new mongoose.Schema(
     sessionPrice: { type: Number, required: true, min: 1 }, // GHS per session
     sessionMinutes: { type: Number, default: 60, min: 15, max: 240 }, // length of one session
     availability: { type: String, maxlength: 300 },
+    // How the tutor meets learners: online (video call), on campus in person, or both.
+    meetModes: { type: [{ type: String, enum: ['online', 'campus'] }], default: ['online'] },
+    campusSpot: { type: String, trim: true, maxlength: 100 }, // e.g. Balme Library, ground floor
     momoNetwork: { type: String, enum: ['MTN MoMo', 'Telecel Cash', 'AirtelTigo Money'], default: 'MTN MoMo' },
     verified: { type: Boolean, default: false }, // set by an admin
     ratingAvg: { type: Number, default: 0 },

@@ -7,8 +7,13 @@ import { requireAuth } from '../middleware/auth.js';
 const router = Router();
 router.use(requireAuth);
 
-// Learners and tutors can message each other; the admin can message anyone.
-const canChat = (a, b) => a.role === 'admin' || b.role === 'admin' || a.role !== b.role;
+// Learners and tutors can message each other. The admin can message anyone, and tutors can message the admin.
+// Learners can't start or send messages to the admin: they use Complaints instead.
+const canChat = (a, b) => {
+  if (a.role === 'admin') return true;
+  if (b.role === 'admin') return a.role === 'tutor';
+  return a.role !== b.role;
+};
 
 // GET /api/messages  - my conversations, newest first
 router.get('/', async (req, res) => {
@@ -54,7 +59,7 @@ router.post('/:userId', async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.userId)) return res.status(404).json({ message: 'User not found.' });
   const other = await User.findById(req.params.userId, 'role');
   if (!other || String(other._id) === String(req.user._id)) return res.status(404).json({ message: 'User not found.' });
-  if (!canChat(req.user, other)) return res.status(403).json({ message: 'You can only message tutors, learners or PTP.' });
+  if (!canChat(req.user, other)) return res.status(403).json({ message: req.user.role === 'learner' && other.role === 'admin' ? 'To reach PTP, use Complaints in the menu.' : 'You can only message tutors or learners.' });
   const message = await Message.create({ from: req.user._id, to: other._id, text });
   res.status(201).json({ message });
 });

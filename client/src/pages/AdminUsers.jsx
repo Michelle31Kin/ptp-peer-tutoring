@@ -11,11 +11,26 @@ export default function AdminUsers() {
   const [role, setRole] = useState('');
   const [q, setQ] = useState('');
   const [error, setError] = useState('');
+  const [done, setDone] = useState('');
+  const [busy, setBusy] = useState('');
 
-  useEffect(() => {
-    setUsers(null);
-    api('/admin/users' + (role ? `?role=${role}` : '')).then((d) => setUsers(d.users ?? [])).catch((err) => setError(err.message));
-  }, [role]);
+  const load = () => api('/admin/users' + (role ? `?role=${role}` : '')).then((d) => setUsers(d.users ?? [])).catch((err) => setError(err.message));
+  useEffect(() => { setUsers(null); load(); }, [role]);
+
+  async function remove(u) {
+    const sure = window.confirm(`Remove ${u.name} (${u.email}) for good?\n\nTheir account, ${u.role === 'tutor' ? 'tutor profile, transcript, ' : ''}photo and messages will be deleted. This cannot be undone.`);
+    if (!sure) return;
+    setBusy(u.id); setError(''); setDone('');
+    try {
+      const d = await api(`/admin/users/${u.id}`, { method: 'DELETE' });
+      setDone(d.message);
+      await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy('');
+    }
+  }
 
   const needle = q.trim().toLowerCase();
   const shown = (users || []).filter((u) => !needle || [u.name, u.email, u.phone].some((x) => String(x || '').toLowerCase().includes(needle)));
@@ -28,6 +43,7 @@ export default function AdminUsers() {
       </div>
       <div className="filters"><div><label htmlFor="q">Search</label><input id="q" placeholder="Name, email or phone" value={q} onChange={(e) => setQ(e.target.value)} /></div></div>
       {error && <p className="err" role="alert">{error}</p>}
+      <p className="ok-msg" role="status">{done}</p>
 
       <div className="panel scroll">
         <table className="stack">
@@ -45,7 +61,10 @@ export default function AdminUsers() {
                   {u.role === 'learner' && <>{u.bookings} booking{u.bookings === 1 ? '' : 's'}{u.credit > 0 ? ` · ${ghs(u.credit)} credit` : ''}</>}
                 </td>
                 <td>{day(u.createdAt)}</td>
-                <td className="num">{u.role !== 'admin' && <Link to={`/messages?with=${u.id}`} className="btn sm line">Message</Link>}</td>
+                <td className="num actions">{u.role !== 'admin' && <>
+                  <Link to={`/messages?with=${u.id}`} className="btn sm line">Message</Link>
+                  <button className="btn sm badb" disabled={busy === u.id} onClick={() => remove(u)}>{busy === u.id ? 'Removing…' : 'Remove'}</button>
+                </>}</td>
               </tr>
             ))}
           </tbody>

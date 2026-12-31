@@ -3,6 +3,7 @@ import { api, upload } from '../api.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import Avatar from '../components/Avatar.jsx';
 import PasswordInput from '../components/PasswordInput.jsx';
+import { seasonsOn, setSeasonsOn } from '../seasons.js';
 
 export default function Settings() {
   const { user, setUser } = useAuth();
@@ -11,6 +12,7 @@ export default function Settings() {
   const [msg, setMsg] = useState({});
   const [busy, setBusy] = useState('');
   const photoInput = useRef(null);
+  const [seasonal, setSeasonal] = useState(seasonsOn());
 
   const say = (box, text, bad = false) => setMsg({ [box]: { text, bad } });
   const Msg = ({ box }) => <p className={msg[box]?.bad ? 'err' : 'ok-msg'} role="status">{msg[box]?.text}</p>;
@@ -88,6 +90,15 @@ export default function Settings() {
           <Msg box="info" />
           <button className="btn" disabled={busy === 'info'}>{busy === 'info' ? 'Saving…' : 'Save details'}</button>
         </form>
+
+        <section className="panel pad">
+          <h2>Seasonal looks</h2>
+          <p className="sub">PTP dresses up for Christmas, New Year, Independence Day and other holidays.</p>
+          <label className="check" style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, fontWeight: 400 }}>
+            <input type="checkbox" style={{ width: 'auto' }} checked={seasonal} onChange={(e) => { setSeasonal(e.target.checked); setSeasonsOn(e.target.checked); }} />
+            Show seasonal looks
+          </label>
+        </section>
 
         <section className="panel pad">
           <h2>Tutorial</h2>

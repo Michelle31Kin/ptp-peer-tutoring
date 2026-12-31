@@ -9,6 +9,9 @@ const router = Router();
 router.use(requireAuth); // every booking route needs a login
 
 const due = (b) => b.amountDue ?? b.amount;
+export const CANCEL_LIMIT = 3; // cancellations allowed per person...
+export const CANCEL_DAYS = 30; // ...in this many days
+export const REFUND_HOURS = 24; // learners get money back only if they cancel within this long of booking
 
 // POST /api/bookings  - learner books a session (PTP credit is used first)
 router.post('/', requireRole('learner'), async (req, res) => {
@@ -22,32 +25,60 @@ router.post('/', requireRole('learner'), async (req, res) => {
     return res.status(400).json({ message: 'This tutor does not teach that course.' });
   }
 
+  const offered = profile.meetModes?.length ? profile.meetModes : ['online'];
+  const mode = req.body.mode || offered[0];
+  if (!offered.includes(mode)) {
+    return res.status(400).json({ message: mode === 'campus' ? 'This tutor only meets online.' : 'This tutor only meets on campus.' });
+  }
+
   const when = new Date(scheduledAt);
   if (isNaN(when) || when < new Date()) {
     return res.status(400).json({ message: 'Choose a date and time in the future.' });
   }
 
-  const learner = await User.findById(req.user._id);
+  // That tutor is already booked at that time (stops double clicks making two bookings too).
+  const clash = await Booking.findOne({
+    tutor: profile.user,
+    scheduledAt: when,
+    status: { $in: ['pending_payment', 'awaiting_confirmation', 'confirmed'] },
+  });
+  if (clash) return res.status(409).json({ message: 'That time is already booked. Choose another time.' });
+
   const price = profile.sessionPrice;
-  const creditUsed = round2(Math.min(learner.credit || 0, price));
+  // Take the credit in one step, so two bookings at once can't both spend the same credit.
+  const before = await User.findById(req.user._id).select('credit');
+  let creditUsed = round2(Math.min(before?.credit || 0, price));
+  let learner = before;
+  if (creditUsed > 0) {
+    learner = await User.findOneAndUpdate(
+      { _id: req.user._id, credit: { $gte: creditUsed } },
+      { $inc: { credit: -creditUsed } },
+      { new: true }
+    ).select('credit');
+    if (!learner) { creditUsed = 0; learner = before; } // credit was spent elsewhere a moment ago
+  }
   const amountDue = round2(price - creditUsed);
 
-  const booking = await Booking.create({
-    learner: learner._id,
-    tutor: profile.user,
-    tutorProfile: profile._id,
-    course: code,
-    scheduledAt: when,
-    sessionMinutes: profile.sessionMinutes,
-    amount: price,
-    creditUsed,
-    amountDue,
-    note,
-    status: amountDue === 0 ? 'confirmed' : 'pending_payment', // fully covered by credit
-  });
-  if (creditUsed > 0) {
-    learner.credit = round2((learner.credit || 0) - creditUsed);
-    await learner.save();
+  let booking;
+  try {
+    booking = await Booking.create({
+      learner: req.user._id,
+      tutor: profile.user,
+      tutorProfile: profile._id,
+      course: code,
+      scheduledAt: when,
+      sessionMinutes: profile.sessionMinutes,
+      mode,
+      meetPlace: mode === 'campus' ? profile.campusSpot : undefined,
+      amount: price,
+      creditUsed,
+      amountDue,
+      note,
+      status: amountDue === 0 ? 'confirmed' : 'pending_payment', // fully covered by credit
+    });
+  } catch (err) {
+    if (creditUsed > 0) await User.findByIdAndUpdate(req.user._id, { $inc: { credit: creditUsed } }); // give it back
+    throw err;
   }
   res.status(201).json({ booking, credit: learner.credit });
 });
@@ -114,9 +145,25 @@ router.patch('/:id/cancel', async (req, res) => {
     return res.status(400).json({ message: 'This booking can no longer be cancelled.' });
   }
 
-  // Give back credit that was used, plus any confirmed MoMo payment, as PTP credit.
-  const refund = round2((booking.creditUsed || 0) + (booking.status === 'confirmed' ? due(booking) : 0));
+  // Limit: 3 cancellations in 30 days, for learners and tutors alike.
+  const since = new Date(Date.now() - CANCEL_DAYS * 24 * 60 * 60 * 1000);
+  const recent = await Booking.find({ cancelledBy: req.user._id, cancelledAt: { $gte: since } }).sort({ cancelledAt: 1 }).select('cancelledAt').limit(CANCEL_LIMIT);
+  if (recent.length >= CANCEL_LIMIT) {
+    const free = new Date(recent[0].cancelledAt.getTime() + CANCEL_DAYS * 24 * 60 * 60 * 1000);
+    return res.status(429).json({ message: `You can only cancel ${CANCEL_LIMIT} sessions in ${CANCEL_DAYS} days. You can cancel again from ${free.toDateString()}.` });
+  }
+
+  // Money back as PTP credit (credit used + any confirmed MoMo payment) when:
+  //  - the tutor cancels (not the learner's fault), or
+  //  - the learner cancels within 24 hours of making the booking.
+  // After that, a learner who cancels gets nothing back.
+  const byTutor = String(booking.tutor) === String(req.user._id);
+  const early = Date.now() - new Date(booking.createdAt) <= REFUND_HOURS * 60 * 60 * 1000;
+  const paid = round2((booking.creditUsed || 0) + (booking.status === 'confirmed' ? due(booking) : 0));
+  const refund = byTutor || early ? paid : 0;
   booking.status = 'cancelled';
+  booking.cancelledBy = req.user._id;
+  booking.cancelledAt = new Date();
   await booking.save();
   if (refund > 0) await User.findByIdAndUpdate(booking.learner, { $inc: { credit: refund } });
   res.json({ booking, refundedAsCredit: refund });

@@ -84,6 +84,7 @@ export default function TutorSessions() {
                     <div className="learner-line"><Avatar user={b.learner} size={36} /><div><b>{b.learner?.name}</b><div className="note mono">{b.learner?.phone || 'No phone'}</div></div></div>
                     <div><span className="note">When</span><p>{fullDate(b.scheduledAt)}</p></div>
                     <div><span className="note">Course</span><p>{b.course}</p></div>
+                    <div><span className="note">Where</span><p>{b.mode === 'campus' ? `📍 ${b.meetPlace || 'On campus'}` : '💻 Online'}</p></div>
                     <div><span className="note">Length</span><p>{b.minutesUsed ? `${b.minutesUsed} of ${b.sessionMinutes} min used` : `${b.sessionMinutes} min booked`}</p></div>
                     <div><span className="note">Session price</span><p>{ghs(b.chargedAmount ?? b.amount)}</p></div>
                     <div><span className="note">Reference</span><p className="mono">{ref(b._id)}</p></div>

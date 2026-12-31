@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth/AuthContext.jsx';
+import { play } from '../components/Transitions.jsx';
 
 const ghs = (n) => 'GHS ' + Number(n || 0).toFixed(2);
 // 0245550100 -> 024 555 0100
@@ -57,6 +58,7 @@ export default function PayMomo() {
     setBusy(true);
     try {
       await api(`/bookings/${id}/pay`, { method: 'PATCH', body: { transactionId: clean, senderNumber: from.trim() } });
+      await play('pay', { from: 'You', to: 'PTP', amount: ghs(info.amount), label: 'Payment sent to PTP', sound: true });
       setInfo({ ...info, status: 'awaiting_confirmation' });
     } catch (err) {
       setError(err.message);

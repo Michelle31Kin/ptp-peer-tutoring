@@ -31,14 +31,16 @@ export function AuthProvider({ children }) {
     return () => clearInterval(timer);
   }, [user]);
 
-  const start = (d) => {
+  // `before` can play an animation; the app switches pages once it covers the screen.
+  const start = async (d, before) => {
     setToken(d.token);
+    if (before) await before();
     setUser(d.user);
     return d.user;
   };
 
-  const login = async (email, password) => start(await api('/auth/login', { method: 'POST', body: { email, password } }));
-  const register = async (form) => start(await api('/auth/register', { method: 'POST', body: form }));
+  const login = async (email, password, before) => start(await api('/auth/login', { method: 'POST', body: { email, password } }), before);
+  const register = async (form, before) => start(await api('/auth/register', { method: 'POST', body: form }), before);
   function logout() {
     setToken(null);
     setUser(null);
