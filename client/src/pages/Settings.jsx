@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import Avatar from '../components/Avatar.jsx';
 import PasswordInput from '../components/PasswordInput.jsx';
 import { seasonsOn, setSeasonsOn } from '../seasons.js';
+import NotifyCard from '../components/NotifyCard.jsx';
 
 export default function Settings() {
   const { user, setUser } = useAuth();
@@ -90,6 +91,8 @@ export default function Settings() {
           <Msg box="info" />
           <button className="btn" disabled={busy === 'info'}>{busy === 'info' ? 'Saving…' : 'Save details'}</button>
         </form>
+
+        <NotifyCard />
 
         <section className="panel pad">
           <h2>Seasonal looks</h2>

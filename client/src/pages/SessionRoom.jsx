@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import { Badge } from './MyBookings.jsx';
 import { ghs, when } from './tutorShared.js';
 import { coinSound } from '../components/Transitions.jsx';
+import NotifyCard from '../components/NotifyCard.jsx';
 
 const pad = (n) => String(n).padStart(2, '0');
 const clock = (ms) => {
@@ -88,6 +89,8 @@ export default function SessionRoom() {
         </div>
         <Link to={back} className="btn line sm">Back</Link>
       </div>
+
+      {!done && !cancelled && <NotifyCard compact />}
 
       <div className="two">
         <section className="room">

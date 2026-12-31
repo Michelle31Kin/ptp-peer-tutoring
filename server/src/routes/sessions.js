@@ -82,6 +82,7 @@ router.post('/:id/extend', async (req, res) => {
     note: `Extra time: ${minutes} min`, status: 'pending_payment',
   });
   // Push the main session's end so the timer keeps going.
+  b.alertedTimeUpAt = undefined; // alert again when the extra time runs out
   b.extendedMinutes = (b.extendedMinutes || 0) + minutes + Math.max(0, Math.round((startsAt - end) / 60000));
   await b.save();
   res.status(201).json({ session: view(b), extra: { _id: extra._id, minutes, price } });

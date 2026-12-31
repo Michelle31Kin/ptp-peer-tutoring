@@ -84,6 +84,7 @@ export default function SeasonGreeting() {
   const { user } = useAuth();
   const [show, setShow] = useState(false);
 
+  // Once a day per account, after they log in.
   useEffect(() => {
     if (!key || !user) return;
     const seenKey = `ptp_season_seen_${key}_${user.id || user._id}`;

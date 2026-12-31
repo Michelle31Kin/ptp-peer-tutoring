@@ -16,7 +16,9 @@ const bookingSchema = new mongoose.Schema(
     // Each extra block is its own small booking (isExtra, parent) that the learner pays like any other.
     isExtra: { type: Boolean, default: false },
     parent: { type: mongoose.Schema.Types.ObjectId, ref: 'Booking' },
-    extendedMinutes: { type: Number, default: 0 }, // on the main booking: extra minutes added in total
+    extendedMinutes: { type: Number, default: 0 },
+    alertedSoonAt: Date, // "starts in 10 minutes" notification sent
+    alertedTimeUpAt: Date, // "time is up" notification sent (cleared when extra time is added) // on the main booking: extra minutes added in total
     mode: { type: String, enum: ['online', 'campus'], default: 'online' }, // how they meet
     meetPlace: { type: String, trim: true, maxlength: 100 }, // campus spot, copied from the tutor
     cancelledBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
