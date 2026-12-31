@@ -27,7 +27,7 @@ export default function AdminPayouts() {
     try {
       await api('/payouts', { method: 'POST', body: { tutorId: r.tutor._id, transactionId: txn } });
       const initials = r.tutor.name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
-      await play('pay', { from: 'PTP', to: initials, amount: ghs(r.total), label: `Paid to ${r.tutor.name.split(' ')[0]}` });
+      await play('pay', { from: 'PTP', to: initials, amount: ghs(r.total), label: `Paid to ${r.tutor.name.split(' ')[0]}`, sound: true });
       await load();
     } catch (err) {
       setError(err.message);
