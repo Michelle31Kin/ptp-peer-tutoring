@@ -16,6 +16,12 @@ router.patch('/', async (req, res) => {
 });
 
 // PATCH /api/account/password  - change my password
+// PATCH /api/account/tour-done  - the person finished (or closed) the tutorial
+router.patch('/tour-done', async (req, res) => {
+  await req.user.constructor.updateOne({ _id: req.user._id }, { $unset: { tourPending: 1 } });
+  res.json({ ok: true });
+});
+
 router.patch('/password', async (req, res) => {
   const { currentPassword, newPassword } = req.body;
   if (!newPassword || newPassword.length < 8) {
