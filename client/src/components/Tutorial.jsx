@@ -10,13 +10,13 @@ const STEPS = {
   learner: [
     ['Find a tutor', 'Search by course code, like DCIT 201. Every tutor got an A or B+ in that course, and PTP has checked their transcript.'],
     ['Book and pay by MoMo', 'Pick a time, then send the amount to PTP’s MoMo number and enter the transaction ID. PTP confirms the payment, usually within a few hours.'],
-    ['Join the session room', 'At session time, open the room from My bookings. It has the video link and a timer. You only pay for the minutes used — unused minutes come back as PTP credit.'],
+    ['Join the session room', 'At session time, open the room from My bookings. It starts and ends by itself at the booked time: join the video call or meet at the place you chose.'],
     ['Chat and rate', 'Message your tutor any time from Messages. After the session, rate it to help other students choose.'],
   ],
   tutor: [
     ['Set up your profile', 'Add the courses you got an A or B+ in, your price per session and when you’re free.'],
     ['Upload your transcript', 'Only the PTP admin sees it. Once they approve you, learners can find and book you.'],
-    ['Teach in the session room', 'Your confirmed sessions are under Sessions. Open the room to start the timer and the video call, then end it when you’re done.'],
+    ['Teach in the session room', 'Your confirmed sessions are under Sessions. Each one starts and ends by itself at the booked time; just join the call or meet the learner.'],
     ['Get paid', 'PTP pays you 70% of each completed session on MoMo, plus 5% extra when your rating is 4.5 or higher. Track it under Earnings.'],
   ],
   admin: [

@@ -59,14 +59,14 @@ function Frame({ active, role = 'learner', children }) {
 
 // ---------- learner scenes ----------
 const L = [
-  { title: 'Welcome', len: 9, caption: 'Welcome to PTP Learn. Here’s how it works.',
+  { title: 'Welcome', len: 4, caption: 'Welcome to PTP Learn! Let’s show you around.',
     draw: (t) => (
       <div className="vt-center">
         <div className="vt-big-logo" style={fade(t, 0.2, 0.6)}>PTP<span>LEARN</span></div>
         <p style={fade(t, 1.2)}>Learn it from someone who just passed it.</p>
       </div>
     ) },
-  { title: 'Find a tutor', len: 18, caption: 'Search your course code. Every tutor got an A or B+ in it.',
+  { title: 'Find a tutor', len: 18, caption: 'Start by searching for the course you need help with, using its course code, like DCIT 201. Every tutor you see got an A or a B plus in that exact course, and PTP has checked their transcript, so you know they really know it.',
     draw: (t) => {
       const q = typed(t, 2, 'DCIT 201', 8);
       return (
@@ -82,7 +82,7 @@ const L = [
         </Frame>
       );
     } },
-  { title: 'Their profile', len: 16, caption: 'Check their rating, price, and if they meet online or on campus.',
+  { title: 'Their profile', len: 16, caption: 'Tap a tutor to open their profile. You can see their star rating, their price per session, and reviews from other students. You can also see how they meet: online by video call, on campus in person, or both.',
     draw: (t) => (
       <Frame active="Find tutors">
         <div className="vt-prof" style={fade(t, 0)}>
@@ -104,7 +104,7 @@ const L = [
         <Cursor t={t} path={[[0, 330, 168], [7.5, 520, 196], [10, 520, 216], [12.6, 515, 262, true]]} />
       </Frame>
     ) },
-  { title: 'Book', len: 18, caption: 'Pick a day, time and place. Your PTP credit comes off the price.',
+  { title: 'Book', len: 18, caption: 'When you’re ready, press Book. Pick the course, a day and a time that suits you, and choose whether to meet online or on campus. The session lasts the time shown, at the price shown. If you have any PTP credit, it comes off automatically.',
     draw: (t) => (
       <Frame active="Find tutors">
         <h3>Book Kwame</h3>
@@ -126,7 +126,7 @@ const L = [
         <Cursor t={t} path={[[0, 515, 262], [2, 150, 158, true], [4, 250, 158, true], [7.6, 250, 214, true], [11.8, 500, 236], [12.8, 500, 236, true]]} />
       </Frame>
     ) },
-  { title: 'Pay by MoMo', len: 20, caption: 'Send the amount to PTP by MoMo, then enter the transaction ID.',
+  { title: 'Pay by MoMo', len: 20, caption: 'Next, pay with Mobile Money. Send the exact amount shown to PTP’s MoMo number, then type in the transaction ID from your MoMo message. PTP checks the payment and confirms your session, usually within a few hours.',
     draw: (t) => (
       <Frame active="Bookings">
         <h3>Pay with MoMo</h3>
@@ -154,25 +154,24 @@ const L = [
         <Cursor t={t} path={[[0, 500, 236], [4.2, 470, 120, true], [8, 450, 168], [8.8, 450, 168, true]]} />
       </Frame>
     ) },
-  { title: 'The session room', len: 20, caption: 'Start the timer when you begin. Unused minutes come back as credit.',
+  { title: 'The session room', len: 20, caption: 'At session time, open the session room from your bookings. The session starts and ends by itself at the booked time, so there is nothing to press. Just join the video call, or meet your tutor at the place you chose. You already agreed the price when you booked.',
     draw: (t) => {
-      const running = t > 4 && t < 13;
-      const secs = running ? Math.floor((t - 4) * 280) : t >= 13 ? 2400 : 0; // fast-forward
-      const mm = String(Math.floor(secs / 60)).padStart(2, '0'), ss = String(secs % 60).padStart(2, '0');
+      const left = t < 6 ? null : Math.max(0, 3600 - Math.floor((t - 6) * 250));
+      const mm = left == null ? '' : `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
       return (
         <Frame active="Bookings">
           <h3>Session room · DCIT 201 with Kwame</h3>
           <div className="vt-card vt-room">
             <small>Meet in person</small><b>Balme Library, ground floor</b>
-            <div className="vt-timer">{mm}:{ss}<small> / 60:00</small></div>
-            {t < 4 ? <Btn on={t > 3 && t < 3.4}>Start session</Btn> : t < 13 ? <Btn line on={t > 12 && t < 12.4}>End session</Btn> : null}
-            {after(t, 13.5) && <div style={fade(t, 13.5)}><div className="vt-line"><span>Used</span><span>40 of 60 min · GHS 13.33</span></div><div className="vt-line total"><span>Back to you as credit</span><b>GHS 6.67</b></div></div>}
+            <small style={{ marginTop: 10 }}>{t < 6 ? 'Starts in' : 'In session · time left'}</small>
+            <div className="vt-timer">{t < 6 ? `${Math.max(1, 5 - Math.floor(t))} min` : mm}</div>
+            {t >= 6 && <div className="vt-progress"><span style={{ width: `${Math.min(100, ((t - 6) / 14) * 100)}%` }} /></div>}
+            <small style={{ marginTop: 8 }}>Starts and ends by itself · GHS 25.00 agreed</small>
           </div>
-          <Cursor t={t} path={[[0, 450, 168], [2.4, 330, 262], [3, 330, 262, true], [11, 330, 262], [11.8, 330, 262, true]]} />
         </Frame>
       );
     } },
-  { title: 'Messages and reviews', len: 18, caption: 'Message your tutor any time, and review them after the session.',
+  { title: 'Messages and reviews', len: 18, caption: 'You can message your tutor any time, for example to say which topics or past questions you want to cover. After the session, leave a star rating and a short review. It helps other students choose the right tutor.',
     draw: (t) => (
       <Frame active={t < 9 ? 'Messages' : 'Find tutors'}>
         {t < 9 ? <>
@@ -193,7 +192,7 @@ const L = [
         </>}
       </Frame>
     ) },
-  { title: 'Good to know', len: 16, caption: 'Cancel within 24 hours of booking for credit. Problems? Use Complaints.',
+  { title: 'Good to know', len: 16, caption: 'A few things to know. If you cancel within 24 hours of booking, your money comes back as credit. After that, there’s no refund, and you can cancel at most 3 times in 30 days. If anything goes wrong, use Complaints, and PTP will reply there.',
     draw: (t) => (
       <Frame active={t < 8 ? 'Bookings' : 'Complaints'}>
         {t < 8 ? <>
@@ -214,7 +213,7 @@ const L = [
         </>}
       </Frame>
     ) },
-  { title: 'You’re ready', len: 11, caption: 'That’s it! Watch this again any time from Settings.',
+  { title: 'You’re ready', len: 7, caption: 'That’s it! You’re ready to start learning. You can watch this again any time from Settings.',
     draw: (t) => (
       <div className="vt-center">
         <div className="vt-big-logo" style={fade(t, 0.2, 0.5)}>PTP<span>LEARN</span></div>
@@ -225,9 +224,9 @@ const L = [
 
 // ---------- tutor scenes ----------
 const T = [
-  { title: 'Welcome', len: 9, caption: 'Welcome, tutor! Here’s how teaching on PTP works.',
+  { title: 'Welcome', len: 4, caption: 'Welcome, tutor! Let’s show you around.',
     draw: L[0].draw },
-  { title: 'Your profile', len: 22, caption: 'Add your A or B+ courses, your price, and where you meet.',
+  { title: 'Your profile', len: 22, caption: 'First, set up your tutor profile. Add the courses you got an A or a B plus in, choose your price and how long each session lasts, and tick whether you meet online, on campus, or both. Then upload your transcript. Only the PTP admin can see it.',
     draw: (t) => (
       <Frame role="tutor" active="Profile">
         <h3>Your tutor profile</h3>
@@ -249,7 +248,7 @@ const T = [
         <Cursor t={t} path={[[0, 560, 300], [0.8, 160, 94, true], [10.4, 120, 226, true], [16.5, 500, 150], [17.2, 500, 150, true], [19.4, 470, 200], [19.9, 470, 200, true]]} />
       </Frame>
     ) },
-  { title: 'Approval', len: 10, caption: 'Once PTP approves your transcript, learners can book you.',
+  { title: 'Approval', len: 10, caption: 'PTP checks your transcript to make sure your grades match. As soon as you’re approved, learners can find you and book sessions with you.',
     draw: (t) => (
       <Frame role="tutor" active="Home">
         <h3>Your status</h3>
@@ -259,7 +258,7 @@ const T = [
         </div>
       </Frame>
     ) },
-  { title: 'Your sessions', len: 14, caption: 'Your confirmed bookings show under Sessions.',
+  { title: 'Your sessions', len: 14, caption: 'Every confirmed booking shows up under Sessions, with the learner’s name, the course, the time, and whether you’re meeting online or on campus. You can message the learner from there too.',
     draw: (t) => (
       <Frame role="tutor" active="Sessions">
         <h3>Sessions</h3>
@@ -272,22 +271,24 @@ const T = [
         <Cursor t={t} path={[[0, 470, 200], [5.5, 300, 112], [6.6, 300, 112, true], [10.5, 300, 212], [11.2, 300, 212, true]]} />
       </Frame>
     ) },
-  { title: 'Teach', len: 16, caption: 'Press Start when you begin and End when you finish.',
+  { title: 'Teach', len: 16, caption: 'At session time, open the session room. The session starts and ends by itself at the booked time, so you can focus on teaching. Join the video call, or meet the learner at your campus spot. When the time is up, the session is marked complete.',
     draw: (t) => {
-      const secs = t > 3 && t < 11 ? Math.floor((t - 3) * 340) : t >= 11 ? 2700 : 0;
+      const left = t < 4 ? null : Math.max(0, 3600 - Math.floor((t - 4) * 320));
+      const mm = left == null ? '' : `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
       return (
         <Frame role="tutor" active="Sessions">
           <h3>Session room · Ama · DCIT 201</h3>
           <div className="vt-card vt-room">
             <small>Meet in person</small><b>Balme Library, ground floor</b>
-            <div className="vt-timer">{String(Math.floor(secs / 60)).padStart(2, '0')}:{String(secs % 60).padStart(2, '0')}<small> / 60:00</small></div>
-            {t < 3 ? <Btn on={t > 2 && t < 2.4}>Start session</Btn> : t < 11 ? <Btn line on={t > 10 && t < 10.4}>End session</Btn> : <p className="vt-status" style={fade(t, 11)}><i className="dot ok" /> Session completed · 45 min</p>}
+            <small style={{ marginTop: 10 }}>{t < 4 ? 'Starts in' : t < 13 ? 'In session · time left' : 'Session finished'}</small>
+            <div className="vt-timer">{t < 4 ? '2 min' : t < 13 ? mm : '60:00'}</div>
+            {t >= 4 && t < 13 && <div className="vt-progress"><span style={{ width: `${((t - 4) / 9) * 100}%` }} /></div>}
+            {t >= 13 && <p className="vt-status" style={fade(t, 13)}><i className="dot ok" /> Completed by itself</p>}
           </div>
-          <Cursor t={t} path={[[0, 300, 212], [1.6, 330, 262], [2, 330, 262, true], [9.4, 330, 262], [9.9, 330, 262, true]]} />
         </Frame>
       );
     } },
-  { title: 'Get paid', len: 22, caption: 'You get 70% of each session, plus 5% at a 4.5 rating, on MoMo.',
+  { title: 'Get paid', len: 22, caption: 'Now the best part: getting paid. You earn 70 percent of every completed session. If your rating is 4.5 stars or higher, you get an extra 5 percent as a bonus. PTP sends your earnings to your MoMo number, and you’ll get a money alert when it arrives.',
     draw: (t) => (
       <Frame role="tutor" active="Earnings">
         <h3>Earnings</h3>
@@ -312,7 +313,7 @@ const T = [
         )}
       </Frame>
     ) },
-  { title: 'Good to know', len: 15, caption: 'If you cancel, the learner is refunded. Max 3 cancels in 30 days.',
+  { title: 'Good to know', len: 16, caption: 'A few rules. If you cancel a session, the learner always gets a full refund, and you can cancel at most 3 times in 30 days. Learners review you after each session, so good teaching means more bookings. If you need help, use Complaints.',
     draw: (t) => (
       <Frame role="tutor" active="Complaints">
         <h3>Good to know</h3>
@@ -324,7 +325,7 @@ const T = [
         </div>
       </Frame>
     ) },
-  { title: 'You’re ready', len: 11, caption: 'That’s it! Watch this again any time from Settings.',
+  { title: 'You’re ready', len: 7, caption: 'That’s it! You’re ready to start learning. You can watch this again any time from Settings.',
     draw: (t) => (
       <div className="vt-center">
         <div className="vt-big-logo" style={fade(t, 0.2, 0.5)}>PTP<span>LEARN</span></div>
@@ -335,8 +336,46 @@ const T = [
 
 export const TOURS = { learner: L, tutor: T };
 
-// Voice-over: recorded clips, one per chapter, in client/public/tour/ (learner-1.mp3 … tutor-8.mp3).
-const VOICE_KEY = 'ptp_tour_voice';
+// Voice-over: the browser reads each caption aloud. It picks the most natural English voice
+// on the device, and people can choose another one from the menu (remembered).
+const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
+const VOICE_KEY = 'ptp_tour_voice_name';
+const englishVoices = () => (synth?.getVoices() || []).filter((v) => /^en/i.test(v.lang));
+const score = (v) => (/natural|neural|online/i.test(v.name) ? 40 : 0) + (/google/i.test(v.name) ? 25 : 0)
+  + (/en-GB|en-GH|en-NG|en-ZA/i.test(v.lang) ? 10 : 0) + (/female|sonia|libby|jenny|aria|serena|kate|samantha|google uk english female/i.test(v.name) ? 8 : 0)
+  + (/premium|enhanced|siri/i.test(v.name) ? 30 : 0) + (/samantha|daniel|karen|moira|serena|arthur|martha/i.test(v.name) ? 12 : 0)
+  - (/espeak|compact|eloquence/i.test(v.name) ? 50 : 0)
+  // iPhones and Macs also list joke voices; never pick those.
+  - (/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|ralph|fred|junior|kathy|grandma|grandpa|rocko|shelley|eddy|flo|reed|sandy/i.test(v.name) ? 100 : 0);
+function bestVoice(name) {
+  const vs = englishVoices();
+  return vs.find((v) => v.name === name) || [...vs].sort((a, b) => score(b) - score(a))[0] || null;
+}
+// talking.current is true while a line is being read, so the video waits for the voice to finish.
+const talking = { current: false };
+function say(text, name) {
+  if (!synth) return;
+  synth.cancel();
+  const v = bestVoice(name);
+  // Read it one sentence at a time: Chrome goes silent partway through long lines otherwise.
+  const parts = text.match(/[^.!?;:]+[.!?;:]*/g)?.map((p) => p.trim()).filter(Boolean) || [text];
+  const lines = parts.map((p) => {
+    const u = new SpeechSynthesisUtterance(p);
+    if (v) { u.voice = v; u.lang = v.lang; }
+    u.rate = 1; // normal speaking speed
+    return u;
+  });
+  const last = lines[lines.length - 1];
+  // Only this line's own end counts. (Stopping the previous line also fires an "end", which used to
+  // make the video think the new line was finished, so it rushed ahead.)
+  say.current = last;
+  last.onend = last.onerror = () => { if (say.current === last) talking.current = false; };
+  talking.current = true;
+  // Safety: if a browser never says it finished, stop waiting after a sensible time.
+  clearTimeout(say.timer);
+  say.timer = setTimeout(() => { if (say.current === last) talking.current = false; }, (text.split(' ').length / 2 + 3) * 1000);
+  lines.forEach((u) => synth.speak(u));
+}
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -348,9 +387,8 @@ export default function VideoTour({ role, name, onClose, onDone, firstTime = fal
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(!reduce);
   const [scale, setScale] = useState(1);
-  const [voiceOn, setVoiceOn] = useState(() => { try { return localStorage.getItem(VOICE_KEY) !== 'off'; } catch { return true; } });
-  const audio = useRef(null);
-  const [needTap, setNeedTap] = useState(false); // phones block sound until the person taps once
+  const [voiceName, setVoiceName] = useState(() => { try { return localStorage.getItem(VOICE_KEY) || ''; } catch { return ''; } }); // 'off' = muted
+  const [voices, setVoices] = useState([]);
   const [watched, setWatched] = useState(0); // furthest point reached (first-timers can't jump past it)
   const box = useRef(null);
   const dialog = useRef(null);
@@ -361,7 +399,13 @@ export default function VideoTour({ role, name, onClose, onDone, firstTime = fal
     let last = performance.now(), raf;
     const tick = (now) => {
       setTime((s) => {
-        const n = s + ((now - last) / 1000) * SPEED;
+        let n = s + ((now - last) / 1000) * SPEED;
+        // Don't move to the next chapter (or end) while the voice is still talking: hold the last frame.
+        if (talking.current) {
+          const next = starts.find((st) => st > s);
+          const edge = next ?? total;
+          if (n >= edge) n = edge - 0.001;
+        }
         if (n >= total) { setPlaying(false); return total; }
         return n;
       });
@@ -387,28 +431,27 @@ export default function VideoTour({ role, name, onClose, onDone, firstTime = fal
   const scene = scenes[i];
   const t = Math.min(time - starts[i], scene.len - 0.001);
   const ended = time >= total;
+  const muted = voiceName === 'off';
 
-  // Play the recorded line when a chapter starts; pause it with the video.
+  // Voices load late in some browsers.
   useEffect(() => {
-    if (!audio.current) audio.current = new Audio();
-    return () => { audio.current?.pause(); };
+    if (!synth) return;
+    const load = () => setVoices([...englishVoices()].sort((a, b) => score(b) - score(a)));
+    load();
+    synth.addEventListener?.('voiceschanged', load);
+    return () => { synth.removeEventListener?.('voiceschanged', load); synth.cancel(); };
   }, []);
+
+  // Read the caption aloud when a chapter starts, or when play resumes.
   useEffect(() => {
-    const a = audio.current;
-    if (!a) return;
-    a.src = `/tour/${role === 'tutor' ? 'tutor' : 'learner'}-${i + 1}.mp3`;
-    a.currentTime = 0;
-  }, [i, role]);
-  useEffect(() => {
-    const a = audio.current;
-    if (!a) return;
-    if (voiceOn && playing && !ended && t < scene.len - 0.3) a.play().then(() => setNeedTap(false)).catch(() => setNeedTap(true));
-    else a.pause();
-  }, [voiceOn, playing, ended, i]);
-  const toggleVoice = () => {
-    const next = !voiceOn;
-    setVoiceOn(next);
-    try { localStorage.setItem(VOICE_KEY, next ? 'on' : 'off'); } catch { /* ignore */ }
+    if (!synth) return;
+    if (muted || !playing || ended) { synth.cancel(); talking.current = false; return; }
+    say(scene.caption, voiceName);
+  }, [i, playing, voiceName, ended]);
+
+  const chooseVoice = (name) => {
+    setVoiceName(name);
+    try { localStorage.setItem(VOICE_KEY, name); } catch { /* ignore */ }
   };
 
   useEffect(() => { setWatched((w) => Math.max(w, time)); }, [time]);
@@ -437,7 +480,6 @@ export default function VideoTour({ role, name, onClose, onDone, firstTime = fal
           {!playing && !ended && <span className="vt-big-play" aria-hidden="true">▶</span>}
         </div>
 
-        {needTap && voiceOn && <button type="button" className="vt-tap" onClick={() => audio.current?.play().then(() => setNeedTap(false)).catch(() => {})}>🔊 Tap for sound</button>}
         <p className="vt-rotate">Turn your phone sideways for a bigger view</p>
         <p className="vt-caption" aria-live="polite">{scene.caption}</p>
 
@@ -455,7 +497,12 @@ export default function VideoTour({ role, name, onClose, onDone, firstTime = fal
             {ended ? '↺' : playing ? '❚❚' : '▶'}
           </button>
           <span className="note">{clock(time / SPEED)} / {clock(total / SPEED)} · {scene.title}</span>
-          <button type="button" className="vt-voice" onClick={toggleVoice} aria-pressed={voiceOn} aria-label={voiceOn ? 'Turn voice off' : 'Turn voice on'}>{voiceOn ? '🔊' : '🔇'}</button>
+          {synth && voices.length > 0 && (
+            <select className="vt-voice-pick" aria-label="Voice" value={muted ? 'off' : bestVoice(voiceName)?.name || ''} onChange={(e) => chooseVoice(e.target.value)}>
+              <option value="off">🔇 Voice off</option>
+              {voices.filter((v) => score(v) > -50).slice(0, 12).map((v) => <option key={v.name} value={v.name}>🔊 {v.name.replace(/^(Microsoft|Google|Apple)\s*/i, '').replace(/\s*Online \(Natural\)/i, ' (natural)').slice(0, 32)}</option>)}
+            </select>
+          )}
           <span style={{ flex: 1 }} />
           <select aria-label="Jump to chapter" value={i} onChange={(e) => { seek(starts[Number(e.target.value)]); }}>
             {scenes.map((s, k) => <option key={k} value={k} disabled={starts[k] > limit}>{k + 1}. {s.title}</option>)}

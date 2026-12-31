@@ -12,6 +12,11 @@ const bookingSchema = new mongoose.Schema(
     creditUsed: { type: Number, default: 0 }, // PTP credit taken off the price
     amountDue: { type: Number }, // what the learner sends by MoMo (amount - creditUsed)
     note: { type: String, maxlength: 500 },
+    // Extra time: when the booked time runs out, the learner can add 15 or 30 minutes.
+    // Each extra block is its own small booking (isExtra, parent) that the learner pays like any other.
+    isExtra: { type: Boolean, default: false },
+    parent: { type: mongoose.Schema.Types.ObjectId, ref: 'Booking' },
+    extendedMinutes: { type: Number, default: 0 }, // on the main booking: extra minutes added in total
     mode: { type: String, enum: ['online', 'campus'], default: 'online' }, // how they meet
     meetPlace: { type: String, trim: true, maxlength: 100 }, // campus spot, copied from the tutor
     cancelledBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
